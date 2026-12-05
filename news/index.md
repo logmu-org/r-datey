@@ -2,6 +2,8 @@
 
 ## datey 0.1.3
 
+CRAN release: 2026-11-12
+
 - Added anniversary days for circumstances where anniversaries are the
   main focus, such as defining datasets by policy anniversary. Under
   this interpretation, all years have 366 days but 29 February is
