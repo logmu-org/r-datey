@@ -97,6 +97,24 @@ interval$duration * 0.01 # Converted to years when mixed with plain numbers
 A hands-on guide is provided in [Get
 started](https://r-datey.logmu.org/articles/datey.html).
 
+## Trade marks
+
+The MIT License covering this repository does not grant permission to
+use the **datey** name, logos or icons. The **datey** logo and icon
+files in `man/figures/logo.png`, `man/figures/logo.svg` and
+`pkgdown/favicon/` are Copyright 2026 Tim Gordon, all rights reserved.
+
+These are always fine and need no permission: - Saying that your
+software implements, supports or is compatible with **datey**. -
+Descriptive package names such as `rust-datey`. - Re-using the **datey**
+logo in connection with the above.
+
+Please do not: - Name a package or product plainly `datey`. - Imply that
+your work is the official one. - Alter the **datey** logo files.
+
+If you want to do something not covered by these guidelines then please
+open an issue in this GitHub repo.
+
 [^1]: Even the highly-regarded
     [CMI](https://www.actuaries.org.uk/learn-and-develop/continuous-mortality-investigation)
     has had issues with inconsistencies on this point within the same

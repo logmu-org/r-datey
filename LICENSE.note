@@ -1,0 +1,7 @@
+The datey package as a whole is distributed under the MIT License (see LICENSE and
+LICENSE.md).
+
+The logo files man/figures/logo.png and man/figures/logo.svg, and the files in
+pkgdown/favicon/, are Copyright 2026 Tim Gordon, all rights reserved. They are not
+covered by the MIT License. See the trade marks section of README.md for what you
+may do with them.
