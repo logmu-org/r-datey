@@ -20,7 +20,7 @@ specification](https://r-datey.logmu.org/articles/spec.md).
 - **`durationy`** – a duration in years.
 - **`datey_interval`** – a half-open `[start, end)` time interval.
 
-These all store dates and durations as integers with units of 1/534 360
+These all store dates and durations as integers with units of 1/350 640
 of a year (*clicks*). As a result, arithmetic with these types is exact
 and associative.
 
@@ -113,7 +113,7 @@ format:
 datey(2024)           # Start of calendar year 2024
 #> [1] 2024-01-01.0
 datey(2024.5)         # Midway through calendar year 2024
-#> [1] 2024-07-02.0
+#> [1] 2024-07-02.375
 
 datey("2024-03-07")   # Start of the day 7 March 2024 (day fraction defaults to 0)
 #> [1] 2024-03-07.0
@@ -166,7 +166,7 @@ year:
 ``` r
 
 as.double(t)
-#> [1] 2024.182
+#> [1] 2024.18
 as.integer(t)
 #> [1] 2024
 ```
@@ -200,7 +200,7 @@ birth_date <- start_day(as.Date("1965-09-12"))
 death_date <- mid_day(2024, 3, 7)
 age <- death_date - birth_date
 age
-#> [1] 58.485804 yr
+#> [1] 58.483915 yr
 ```
 
 You can create them explicitly using
@@ -226,7 +226,7 @@ toward zero:
 ``` r
 
 as.double(age)
-#> [1] 58.4858
+#> [1] 58.48392
 as.integer(age)   # Whole years only
 #> [1] 58
 ```
@@ -265,7 +265,7 @@ quarter_year <- durationy(0.25)
 start + one_year        # One year later
 #> [1] 2001-01-01.0
 start - quarter_year    # Quarter of a year earlier
-#> [1] 1999-10-01.75
+#> [1] 1999-10-01.6875
 
 one_year - quarter_year # Three quarters of a year
 #> [1] 0.75 yr
@@ -289,6 +289,30 @@ identical(datey(2000) + 25, 2025)     # TRUE
 identical(durationy(2) * 0.05, 0.10)  # TRUE
 #> [1] TRUE
 ```
+
+### Adding whole years
+
+Every year has the same layout on the **datey** grid, so adding whole
+years keeps the month, day and day fraction. This makes ages and
+anniversaries exact, including for 29 February:
+
+``` r
+
+start_day(2020, 4, 1) + durationy(1)  # 2021-04-01.0
+#> [1] 2021-04-01.0
+mid_day(2024, 2, 29) + durationy(1)   # 2025-02-29.5
+#> [1] 2025-02-29.5
+mid_day(2024, 2, 29) + durationy(4)   # 2028-02-29.5
+#> [1] 2028-02-29.5
+```
+
+The 29 February slot exists on the grid in every year but in a non-leap
+year it is not a calendar day. You cannot create it from a calendar
+date, so it normally arises from arithmetic. The price is that the
+period from the start of 28 February to the start of 1 March always
+measures 1.25 days. See [Why
+**datey**?](https://r-datey.logmu.org/articles/why-datey.md) for
+details.
 
 ## `datey_interval` – representing a time period
 
@@ -380,7 +404,7 @@ overlap
 #> [1] [2024-01-01.0, 2024-07-01.0)
 
 overlap$duration  # exposure in calendar year 2024, in years
-#> [1] 0.497268 yr
+#> [1] 0.496235 yr
 ```
 
 ## NA values

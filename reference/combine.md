@@ -8,7 +8,7 @@ All arguments must have the same class, i.e. all `datey`s, all
 
 If the first element in `c(...)` is not a `datey`, `durationy` or
 `datey_interval` then this method will not be called. For instance,
-`c(NA, datey("2000-01-01.0"))` results in `c(NA_integer_, 1068720000L)`.
+`c(NA, datey("2000-01-01.0"))` results in `c(NA_integer_, 701280000L)`.
 
 ## Usage
 

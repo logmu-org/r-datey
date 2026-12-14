@@ -16,11 +16,16 @@ In this breakdown,
 - `month` is an `integer` in \[1,12\],
 
 - `day` is an `integer` in \[1,N\], where N is the number of days in the
-  month specified by `year` and `month`, and
+  month specified by `month`, taking February to have 29 days, and
 
 - `day_fraction` is a `double` in \[0,1) representing the fraction of
   the day, where e.g. 0 means the start and 0.5 means the middle of the
   day.
+
+29 February is on the annual grid in every year, so a `datey` reached by
+arithmetic can have `month` 2 and `day` 29 in a year that is not a leap
+year. See [datey](https://r-datey.logmu.org/reference/datey.md) for
+details.
 
 If the `datey` was constructed using `end_day` or `day_fraction = 1`
 then `to_ymdf()` will return the *start* of the *next* day with

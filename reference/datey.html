@@ -20,7 +20,7 @@ are all provided, in which case x must be integral, or
 (b) none of those parameters are provided,
 in which case
 x is interpreted as a fractional calendar year and
-rounded to the nearest 1 / 534&amp;#x202F;360 of a
+rounded to the nearest 1 / 350&amp;#x202F;640 of a
 year (Banker's rounding). This unit is called a click and is the
 resolution of all datey arithmetic.
 For instance, datey(2000.5) means halfway through the year 2000.
@@ -48,6 +48,22 @@ even if it was originally defined as an end day.
 
 
 The lengths of vector arguments must be multiples of each other.
+The annual grid has the same layout in every year. Each day is 960 clicks
+except 29 February, which is 240 clicks, i.e. a quarter of the length of
+the other days. This means that a year is always 365.25 days and that adding
+a whole number of years to a date always gives the same month, day and day
+fraction in another year.
+The clicks for 29 February are on the grid in every year.
+In a year that is not a leap year they do not correspond to a calendar day:
+They can be reached by arithmetic, e.g. start_day(2024, 2, 29) + durationy(1), and the result is shown as 29 February, e.g.
+2025-02-29.0.
+They are rejected as inputs when a calendar date is expected.
+The exception is text with no day_fraction argument, which accepts
+29 February in any year so that the text of a datey can always be
+converted back to the same datey.
+The end of 28 February is the start of 1 March.
+
+
 Beware that end_day() will add a day to a datey that is already on a
 day boundary, even if it was originally defined as an end day.
 There is no is_end_day() predicate: end days are stored identically to
@@ -75,7 +91,7 @@ are all provided, in which case x must be integral, or
 (b) none of those parameters are provided,
 in which case
 x is interpreted as a fractional calendar year and
-rounded to the nearest 1 / 534&amp;#x202F;360 of a
+rounded to the nearest 1 / 350&amp;#x202F;640 of a
 year (Banker's rounding). This unit is called a click and is the
 resolution of all datey arithmetic.
 For instance, datey(2000.5) means halfway through the year 2000.
@@ -103,6 +119,22 @@ even if it was originally defined as an end day.
 
 
 The lengths of vector arguments must be multiples of each other.
+The annual grid has the same layout in every year. Each day is 960 clicks
+except 29 February, which is 240 clicks, i.e. a quarter of the length of
+the other days. This means that a year is always 365.25 days and that adding
+a whole number of years to a date always gives the same month, day and day
+fraction in another year.
+The clicks for 29 February are on the grid in every year.
+In a year that is not a leap year they do not correspond to a calendar day:
+They can be reached by arithmetic, e.g. start_day(2024, 2, 29) + durationy(1), and the result is shown as 29 February, e.g.
+2025-02-29.0.
+They are rejected as inputs when a calendar date is expected.
+The exception is text with no day_fraction argument, which accepts
+29 February in any year so that the text of a datey can always be
+converted back to the same datey.
+The end of 28 February is the start of 1 March.
+
+
 Beware that end_day() will add a day to a datey that is already on a
 day boundary, even if it was originally defined as an end day.
 There is no is_end_day() predicate: end days are stored identically to
@@ -117,7 +149,7 @@ Note that NA is logical and therefore it will cause an error."><meta property="o
 
     <a class="navbar-brand me-2" href="../index.html">datey</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -170,7 +202,7 @@ are all provided, in which case <code>x</code> must be integral, or</p>
 <p>(b) none of those parameters are provided,
 in which case
 <code>x</code> is interpreted as a fractional calendar year and
-rounded to the nearest 1 / 534 360 of a
+rounded to the nearest 1 / 350 640 of a
 year (Banker's rounding). This unit is called a <em>click</em> and is the
 resolution of all <strong>datey</strong> arithmetic.
 For instance, <code>datey(2000.5)</code> means halfway through the year 2000.</p></li>
@@ -196,7 +228,20 @@ that e.g. <code>"2000-01-01"</code> represents the <em>start</em> of 1 January 2
 Note that a <code>day_fraction</code> of 1 will add a day to a day boundary,
 <em>even if it was originally defined as an end day</em>.</p></li>
 </ul><p>The lengths of vector arguments must be multiples of each other.</p>
-<p>Beware that <code>end_day()</code> will add a day to a <code>datey</code> that is already on a
+<p>The annual grid has the same layout in every year. Each day is 960 clicks
+except 29 February, which is 240 clicks, i.e. a quarter of the length of
+the other days. This means that a year is always 365.25 days and that adding
+a whole number of years to a date always gives the same month, day and day
+fraction in another year.</p>
+<p>The clicks for 29 February are on the grid in every year.
+In a year that is not a leap year they do not correspond to a calendar day:</p><ul><li><p>They can be reached by arithmetic, e.g. <code>start_day(2024, 2, 29) + durationy(1)</code>, and the result is shown as 29 February, e.g.
+<code>2025-02-29.0</code>.</p></li>
+<li><p>They are rejected as inputs when a calendar date is expected.
+The exception is text with <em>no</em> <code>day_fraction</code> argument, which accepts
+29 February in any year so that the text of a <code>datey</code> can always be
+converted back to the same <code>datey</code>.</p></li>
+<li><p>The end of 28 February is the start of 1 March.</p></li>
+</ul><p>Beware that <code>end_day()</code> will add a day to a <code>datey</code> that is already on a
 day boundary, <em>even if it was originally defined as an end day</em>.</p>
 <p>There is no <code>is_end_day()</code> predicate: end days are stored identically to
 the start of the following day, so <code><a href="is_xxx_day.html">is_start_day()</a></code> is the correct test.</p>
@@ -325,9 +370,22 @@ Valid only for for character <code>x</code>.</p></dd>
 <span class="r-in"><span><span class="fu">datey</span><span class="op">(</span><span class="fl">2000</span><span class="op">)</span> <span class="co"># Start of a year</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2000-01-01.0</span>
 <span class="r-in"><span><span class="fu">datey</span><span class="op">(</span><span class="fl">2000.5</span><span class="op">)</span> <span class="co"># Middle of a leap year</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2000-07-02.0</span>
-<span class="r-in"><span><span class="fu">datey</span><span class="op">(</span><span class="fl">2001.5</span><span class="op">)</span> <span class="co"># Middle of a non-leap year</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2001-07-02.5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2000-07-02.375</span>
+<span class="r-in"><span><span class="fu">datey</span><span class="op">(</span><span class="fl">2001.5</span><span class="op">)</span> <span class="co"># Middle of a non-leap year is the same position in the year</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2001-07-02.375</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Adding whole years keeps the month, day and day fraction:</span></span></span>
+<span class="r-in"><span><span class="fu">mid_day</span><span class="op">(</span><span class="fl">2020</span>, <span class="fl">4</span>, <span class="fl">1</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="durationy.html">durationy</a></span><span class="op">(</span><span class="fl">0</span><span class="op">:</span><span class="fl">4</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2020-04-01.5 2021-04-01.5 2022-04-01.5 2023-04-01.5 2024-04-01.5</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># 29 February is on the grid in every year but is not a valid input</span></span></span>
+<span class="r-in"><span><span class="co"># for a non-leap year:</span></span></span>
+<span class="r-in"><span><span class="fu">start_day</span><span class="op">(</span><span class="fl">2024</span>, <span class="fl">2</span>, <span class="fl">29</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="durationy.html">durationy</a></span><span class="op">(</span><span class="fl">0</span><span class="op">:</span><span class="fl">4</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2024-02-29.0 2025-02-29.0 2026-02-29.0 2027-02-29.0 2028-02-29.0</span>
+<span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu">start_day</span><span class="op">(</span><span class="fl">2025</span>, <span class="fl">2</span>, <span class="fl">29</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error : `day` must be 1 to M, where M is the number of days in the month.</span>
+<span class="r-in"><span><span class="fu">end_day</span><span class="op">(</span><span class="fl">2025</span>, <span class="fl">2</span>, <span class="fl">28</span><span class="op">)</span> <span class="op">==</span> <span class="fu">start_day</span><span class="op">(</span><span class="fl">2025</span>, <span class="fl">3</span>, <span class="fl">1</span><span class="op">)</span> <span class="co"># TRUE</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Convert base R date</span></span></span>
 <span class="r-in"><span><span class="va">r_date</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2001-02-03"</span><span class="op">)</span></span></span>

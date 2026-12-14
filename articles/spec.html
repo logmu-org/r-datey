@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>The datey specification • datey</title>
+<title>The datey specification v2 • datey</title>
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
 <link rel="icon" type="”image/svg+xml”" href="../favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
@@ -16,7 +16,7 @@
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
-<meta property="og:title" content="The datey specification">
+<meta property="og:title" content="The datey specification v2">
 <meta name="description" content="The datey specification: mapping of dates and fractions of a day onto an annual grid, and rules for exact date and duration arithmetic.">
 <meta property="og:description" content="The datey specification: mapping of dates and fractions of a day onto an annual grid, and rules for exact date and duration arithmetic.">
 <meta property="og:image" content="https://r-datey.logmu.org/logo.svg">
@@ -30,7 +30,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">datey</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,7 +69,7 @@
 
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-      <img src="../logo.svg" class="logo" alt=""><h1>The datey specification</h1>
+      <img src="../logo.svg" class="logo" alt=""><h1>The datey specification v2</h1>
             
       
       <small class="dont-index">Source: <a href="https://github.com/logmu-org/r-datey/blob/main/vignettes/spec.Rmd" class="external-link"><code>vignettes/spec.Rmd</code></a></small>
@@ -103,11 +103,24 @@
 </h2>
 <p>The <strong>datey</strong> system assumes the following:</p>
 <ul>
-<li><p>All calendar years have the same duration.</p></li>
-<li><p>Within a calendar year, all days have the same duration.</p></li>
-<li><p>Time is granular, with the smallest indivisible unit being a <em>click</em>, which is 1 / 534 360 of a year.</p></li>
+<li><p>All calendar years have the same duration and the same layout of days.</p></li>
+<li><p>Every day other than 29 February (‘an ordinary day’) has the same duration, 1 / 365.25 of a year.</p></li>
+<li><p>29 February lasts a quarter of a day and exists in <em>every</em> year, i.e. including non-leap years.</p></li>
+<li><p>Time is granular, with the smallest indivisible unit being a <em>click</em>, which is 1 / 350 640 of a year.</p></li>
 </ul>
-<p>The first two assumptions imply that days in leap years count as 1 / 366 of a year but those in non-leap years count as 1 / 365 of a year<a class="footnote-ref" tabindex="0" data-bs-toggle="popover" data-bs-content="&lt;p&gt;This is one of many possible conventions for adjusting days so that annual periods are in some sense uniform. It is not without precedent: it has in the past been used by the UK CMI for mortality analysis and it coincides with the &lt;em&gt;Actual/Actual (ISDA)&lt;/em&gt; day-count convention in derivatives markets.&lt;/p&gt;"><sup>4</sup></a>.</p>
+<p>It follows that an ordinary day is 960 clicks and 29 February is 240 clicks. Counting clicks from the start of a year,</p>
+<ul>
+<li>1 January to 28 February start at 960 × the number of preceding days in the year,</li>
+<li>29 February occupies [56 640, 56 880), and</li>
+<li>1 March starts at 56 880.</li>
+</ul>
+<p>Because every year has the same layout, adding a whole number of years to a date gives the same month and day in the later year, at the same point within the day, including 29 February. Ages, policy anniversaries and year-on-year comparisons of periods are therefore exact.</p>
+<p>In a non-leap year the 240 clicks of 29 February do not correspond to a real calendar day. Instead they all represent the same instant: midnight between 28 February and 1 March. They are nevertheless valid <code>datey</code>s. They cannot be created from a calendar date but they can arise from arithmetic (for example 2024‑02‑29 plus 1 year) and from their own text representation. They are never adjusted to a neighbouring day and they map back to 29 February of that year. This is what allows 2024‑02‑29 plus 1 year plus 3 years to land back on 2028‑02‑29.</p>
+<p>The number of clicks in a year, 350 640 = 2<sup>4</sup> × 3<sup>2</sup> × 5 × 487, ensures that</p>
+<ul>
+<li>a year divides exactly into 1, 1 / 4, 1 / 12, 1 / 60, 1 / 180 and 1 / 360 parts and each of those parts has an exact midpoint, and</li>
+<li>the sum of any two valid <code>datey</code>s fits in an <code>integer</code>.</li>
+</ul>
 <p>Any other variation arising from, for instance, time zones, daylight saving time or leap seconds is out of scope – allowance for these must be done <em>outside</em> the <strong>datey</strong> system.</p>
 </div>
 <div class="section level2">
@@ -122,8 +135,8 @@
 <div class="section level3">
 <h3 id="dates">Dates<a class="anchor" aria-label="anchor" href="#dates"></a>
 </h3>
-<p>Dates are mapped to <code>datey</code>s as the number of clicks since the start of the notional year 0000 on the proleptic<a class="footnote-ref" tabindex="0" data-bs-toggle="popover" data-bs-content="&lt;p&gt;The proleptic Gregorian calendar is the Gregorian calendar extended &lt;em&gt;backwards&lt;/em&gt; from its introduction in 1582 in accordance with the same rules that it is projected.&lt;/p&gt;"><sup>5</sup></a> Gregorian calendar.</p>
-<p>A <code>datey</code> that would otherwise represent a date before calendar year 1000 or after the start of calendar year 3000 should be treated as invalid<a class="footnote-ref" tabindex="0" data-bs-toggle="popover" data-bs-content="&lt;p&gt;This means that both 0 (the default in many languages) and −2&lt;sup&gt;31&lt;/sup&gt; (used by R to indicate missing data or &lt;code&gt;NA&lt;/code&gt;) are invalid &lt;code&gt;datey&lt;/code&gt;s.&lt;/p&gt;"><sup>6</sup></a> when mapping dates to or from a <code>datey</code>.</p>
+<p>Dates are mapped to <code>datey</code>s as the number of clicks since the start of the notional year 0000 on the proleptic<a class="footnote-ref" tabindex="0" data-bs-toggle="popover" data-bs-content="&lt;p&gt;The proleptic Gregorian calendar is the Gregorian calendar extended &lt;em&gt;backwards&lt;/em&gt; from its introduction in 1582 in accordance with the same rules that it is projected.&lt;/p&gt;"><sup>4</sup></a> Gregorian calendar.</p>
+<p>A <code>datey</code> that would otherwise represent a date before calendar year 1000 or after the start of calendar year 3000 should be treated as invalid<a class="footnote-ref" tabindex="0" data-bs-toggle="popover" data-bs-content="&lt;p&gt;This means that both 0 (the default in many languages) and −2&lt;sup&gt;31&lt;/sup&gt; (used by R to indicate missing data or &lt;code&gt;NA&lt;/code&gt;) are invalid &lt;code&gt;datey&lt;/code&gt;s.&lt;/p&gt;"><sup>5</sup></a> when mapping dates to or from a <code>datey</code>.</p>
 </div>
 <div class="section level3">
 <h3 id="durations">Durations<a class="anchor" aria-label="anchor" href="#durations"></a>
@@ -145,7 +158,7 @@
 <li>For a <code>durationy</code>, if the absolute value of the <em>duration in years</em> is greater than 2000.</li>
 </ul>
 </li>
-<li><p>Otherwise the resulting number of clicks is the <em>duration in years</em> multiplied by 534 360, then rounded using banker’s rounding and finally converted to <code>integer</code> .</p></li>
+<li><p>Otherwise the resulting number of clicks is the <em>duration in years</em> multiplied by 350 640, then rounded using banker’s rounding and finally converted to <code>integer</code> .</p></li>
 </ol>
 <p>Worked examples:</p>
 <table class="table">
@@ -165,20 +178,20 @@
 <tr class="even">
 <td align="left"><code>datey</code></td>
 <td align="center">1000</td>
-<td align="right">534 360 000</td>
-<td align="left">1000 × 534 360</td>
+<td align="right">350 640 000</td>
+<td align="left">1000 × 350 640</td>
 </tr>
 <tr class="odd">
 <td align="left"><code>datey</code></td>
 <td align="center">1999.75</td>
-<td align="right">1 068 586 410</td>
-<td align="left">1999.75 × 534 360</td>
+<td align="right">701 192 340</td>
+<td align="left">1999.75 × 350 640</td>
 </tr>
 <tr class="even">
 <td align="left"><code>datey</code></td>
 <td align="center">3000</td>
-<td align="right">1 603 080 000</td>
-<td align="left">3000 × 534 360</td>
+<td align="right">1 051 920 000</td>
+<td align="left">3000 × 350 640</td>
 </tr>
 <tr class="odd">
 <td align="left"><code>datey</code></td>
@@ -189,30 +202,30 @@
 <tr class="even">
 <td align="left"><code>durationy</code></td>
 <td align="center">+1</td>
-<td align="right">+534 360</td>
+<td align="right">+350 640</td>
 <td align="left"></td>
 </tr>
 <tr class="odd">
 <td align="left"><code>durationy</code></td>
 <td align="center">−2.75</td>
-<td align="right">−1 469 490</td>
-<td align="left">−2.75 × 534 360</td>
+<td align="right">−964 260</td>
+<td align="left">−2.75 × 350 640</td>
 </tr>
 <tr class="even">
 <td align="left"><code>durationy</code></td>
-<td align="center">±0.5 / 534 360</td>
+<td align="center">±0.5 / 350 640</td>
 <td align="right">0</td>
 <td align="left">round(±0.5)</td>
 </tr>
 <tr class="odd">
 <td align="left"><code>durationy</code></td>
-<td align="center">+1.5 / 534 360</td>
+<td align="center">+1.5 / 350 640</td>
 <td align="right">+2</td>
 <td align="left">round(+1.5)</td>
 </tr>
 <tr class="even">
 <td align="left"><code>durationy</code></td>
-<td align="center">−1.5 / 534 360</td>
+<td align="center">−1.5 / 350 640</td>
 <td align="right">−2</td>
 <td align="left">round(−1.5)</td>
 </tr>
@@ -246,15 +259,16 @@
 </ul>
 <p>The special cases (a) 0999-12-31 with <em>day_fraction</em> = 1 and (b) 3000-01-01 with <em>day_fraction</em> = 0 should also be treated as valid (and where equality is precise equality, i.e. not after rounding).</p>
 <p>Other than the above special cases, if any of <em>year</em>, <em>month</em>, <em>day</em> or <em>day_fraction</em> are invalid then the result is invalid.</p>
+<p>The number of days in February depends on whether <em>year</em> is a leap year using the proleptic Gregorian calendar, so 29 February is invalid in a non-leap year.</p>
 </li>
-<li><p>Determine whether <em>year</em> is a leap year using the proleptic Gregorian calendar.</p></li>
-<li><p>Define <em>clicks_per_day</em> as 1460 if <em>year</em> is a leap year and 1464 otherwise.</p></li>
-<li><p>Define the <code>integer</code> <em>days_to_start_of_month</em> as the number of days from the start of the year to the start of <em>month</em>, allowing for whether <em>year</em> is a leap year.</p></li>
-<li><p>Define the <code>integer</code> <em>day_count</em> as <em>days_to_start_of_month</em> + <em>day</em> − 1.</p></li>
-<li><p>Define the <code>integer</code> <em>fraction_clicks</em> as <em>day_fraction</em> × <em>clicks_per_day</em> rounded to <code>integer</code> using banker’s rounding.</p></li>
+<li><p>Define the <code>integer</code> <em>grid_day</em> as the number of days from the start of a <em>leap</em> year to the start of <em>month</em>, plus <em>day</em> − 1. Leap year month lengths are used whatever <em>year</em> is because every year has the same layout on the grid. <em>grid_day</em> is 59 for 29 February and 60 for 1 March.</p></li>
+<li><p>Define the <code>integer</code> <em>clicks_to_start_of_day</em> as <em>grid_day</em> × 960 if <em>grid_day</em> ≤ 59, and otherwise as 56 880 + (<em>grid_day</em> − 60) × 960.</p></li>
+<li><p>Define <em>clicks_in_day</em> as 240 if <em>grid_day</em> is 59 (29 February) and 960 otherwise.</p></li>
+<li><p>Define the <code>integer</code> <em>fraction_clicks</em> as <em>day_fraction</em> × <em>clicks_in_day</em> rounded to <code>integer</code> using banker’s rounding.</p></li>
+<li><p>If <em>year</em> is not a leap year, the date is 28 February and <em>fraction_clicks</em> is 960, then add 240 to <em>fraction_clicks</em>. This makes the end of 28 February the same as the start of 1 March in a non-leap year.</p></li>
 <li>
 <p>The resulting number of clicks is defined as the <code>integer</code> calculation</p>
-<p><em>year</em> × 534 360 + <em>day_count</em> × <em>clicks_per_day</em> + <em>fraction_clicks</em></p>
+<p><em>year</em> × 350 640 + <em>clicks_to_start_of_day</em> + <em>fraction_clicks</em></p>
 </li>
 </ol>
 <p>For convenience, a <strong>datey</strong> implementation should also provide a mapping to a <code>datey</code> from the <em>start</em>, <em>middle</em> and <em>end</em> of a date defined as:</p>
@@ -267,6 +281,7 @@
 <em>end_day</em>(<em>year</em>, <em>month</em>, <em>day</em>) := <em>datey_from_YMDF</em>(<em>year</em>, <em>month</em>, <em>day</em>, 1.0)</li>
 </ul>
 <p>where <em>datey_from_YMDF</em> is the above algorithm as a function of <em>year</em>, <em>month</em>, <em>day</em> and <em>day_fraction</em>.</p>
+<p>With these definitions, the end of any day is the same <code>datey</code> as the start of the following calendar day, so the intervals for consecutive calendar days are contiguous.</p>
 <p>Worked examples:</p>
 <table class="table">
 <thead><tr class="header">
@@ -277,18 +292,28 @@
 <tbody>
 <tr class="odd">
 <td align="left">Start of 2000</td>
-<td align="right">1 068 720 000</td>
-<td align="left">2000 × 534 360</td>
+<td align="right">701 280 000</td>
+<td align="left">2000 × 350 640</td>
 </tr>
 <tr class="even">
 <td align="left">Middle of 2000‑01‑01</td>
-<td align="right">1 068 720 730</td>
-<td align="left">2000 is a leap year and therefore there are 534 360 / 366 = 1460 clicks in each day. The middle of 2000‑01‑01 is half a day into the year 2000 and therefore the number of clicks is 2000 × 534 360 + 1460 / 2.</td>
+<td align="right">701 280 480</td>
+<td align="left">The middle of 2000‑01‑01 is half a day into the year 2000 and therefore the number of clicks is 2000 × 350 640 + 960 / 2.</td>
 </tr>
 <tr class="odd">
+<td align="left">Middle of 2024‑02‑29</td>
+<td align="right">709 752 120</td>
+<td align="left">29 February starts 56 640 clicks into the year and lasts 240 clicks. Hence the number of clicks is 2024 × 350 640 + 56 640 + 240 / 2.</td>
+</tr>
+<tr class="even">
 <td align="left">End of 2021‑03‑15</td>
-<td align="right">1 080 049 896</td>
-<td align="left">2021 is a not a leap year and therefore there are 534 360 / 365 = 1464 clicks in each day. The number of days from the start of 2021 to the end of 2021‑03‑15 is 31 + 28 + 15 = 74. Hence the number of clicks is 2021 × 534 360 + 74 × 1460.</td>
+<td align="right">708 714 720</td>
+<td align="left">1 March starts 56 880 clicks into every year, including non-leap years such as 2021. The end of 2021‑03‑15 is 15 days after that. Hence the number of clicks is 2021 × 350 640 + 56 880 + 15 × 960.</td>
+</tr>
+<tr class="odd">
+<td align="left">End of 2025‑02‑28</td>
+<td align="right">710 102 880</td>
+<td align="left">2025 is not a leap year, so <em>fraction_clicks</em> of 960 becomes 960 + 240 and the result is the start of 2025‑03‑01: 2025 × 350 640 + 58 × 960 + 1200.</td>
 </tr>
 </tbody>
 </table>
@@ -298,14 +323,19 @@
 </h3>
 <p>A <code>datey</code> is mapped from <em>clicks</em> to <em>year</em>, <em>month</em>, <em>day</em> and <em>day_fraction</em> as follows:</p>
 <ol style="list-style-type: decimal">
-<li><p>If <em>clicks</em> &lt; 1000 × 534 360 or <em>clicks</em> ≥ 3000 × 534 360 then the <code>datey</code> is invalid and therefore the result is also invalid.</p></li>
-<li><p><em>year</em> is <em>clicks</em> div 534 360, where div means <code>integer</code> division rounded down to the nearest integer.</p></li>
-<li><p>Define <em>clicks_remaining</em> as <em>clicks</em> − <em>year</em> × 534 360.</p></li>
-<li><p>Define <em>clicks_per_day</em> as 1460 if <em>year</em> is a leap year and 1464 otherwise.</p></li>
-<li><p>Define the <em>day_in_year</em> as <em>clicks_remaining</em> div <em>clicks_per_day</em>, where div means <code>integer</code> division rounded down to the nearest integer.</p></li>
-<li><p>Use <em>day_in_year</em> to determine <em>month</em> and <em>day</em>.</p></li>
-<li><p>Define <em>day_fraction_clicks</em> as <em>clicks_remaining</em> − <em>day_in_year</em> × <em>clicks_per_day</em>.</p></li>
-<li><p><em>day_fraction</em> is <em>day_fraction_clicks</em> / <em>clicks_per_day</em> using <code>double</code> division.</p></li>
+<li><p>If <em>clicks</em> &lt; 1000 × 350 640 or <em>clicks</em> &gt; 3000 × 350 640 then the <code>datey</code> is invalid and therefore the result is also invalid.</p></li>
+<li><p><em>year</em> is <em>clicks</em> div 350 640, where div means <code>integer</code> division rounded down to the nearest integer.</p></li>
+<li><p>Define <em>clicks_remaining</em> as <em>clicks</em> − <em>year</em> × 350 640.</p></li>
+<li>
+<p>Determine <em>grid_day</em>, <em>day_fraction_clicks</em> and <em>clicks_in_day</em> as follows:</p>
+<ul>
+<li>If <em>clicks_remaining</em> &lt; 56 640 then <em>grid_day</em> is <em>clicks_remaining</em> div 960, <em>day_fraction_clicks</em> is <em>clicks_remaining</em> − <em>grid_day</em> × 960 and <em>clicks_in_day</em> is 960.</li>
+<li>Otherwise, if <em>clicks_remaining</em> &lt; 56 880 then <em>grid_day</em> is 59, <em>day_fraction_clicks</em> is <em>clicks_remaining</em> − 56 640 and <em>clicks_in_day</em> is 240.</li>
+<li>Otherwise <em>grid_day</em> is 60 + (<em>clicks_remaining</em> − 56 880) div 960, <em>day_fraction_clicks</em> is <em>clicks_remaining</em> − 56 880 − (<em>grid_day</em> − 60) × 960 and <em>clicks_in_day</em> is 960.</li>
+</ul>
+</li>
+<li><p>Use <em>grid_day</em> to determine <em>month</em> and <em>day</em>, using leap year month lengths whatever <em>year</em> is. In a non-leap year, a <em>grid_day</em> of 59 gives 29 February even though that year has no such calendar day.</p></li>
+<li><p><em>day_fraction</em> is <em>day_fraction_clicks</em> / <em>clicks_in_day</em> using <code>double</code> division.</p></li>
 </ol>
 </div>
 </div>
@@ -386,7 +416,7 @@
 <p>For convenience, binary operations are also defined when one of the operands is a <code>datey</code> or <code>duration</code> and the other is numeric. The first step is to convert the <code>datey</code> or <code>duration</code> operand to years as follows:</p>
 <ol style="list-style-type: decimal">
 <li>If the <code>datey</code> or <code>durationy</code> is invalid then the result is not a number (NaN).</li>
-<li>Otherwise the result is clicks converted to <code>double</code> and then divided by 534 360.</li>
+<li>Otherwise the result is clicks converted to <code>double</code> and then divided by 350 640.</li>
 </ol>
 <p>If required the numeric operand should be converted to <code>double</code>. If this entails a loss in precision then this is an error.</p>
 <p>The following standard operations are legal</p>
@@ -447,6 +477,7 @@
 <p>For text <em>inputs</em>:</p>
 <ul>
 <li>Blank fractions should be treated as zero.</li>
+<li>29 February should be accepted in every year, including non-leap years, so that the text output of every valid <code>datey</code> maps back to the same <code>datey</code><a class="footnote-ref" tabindex="0" data-bs-toggle="popover" data-bs-content="&lt;p&gt;This is the one place where text input is more permissive than the mapping from &lt;em&gt;year&lt;/em&gt;, &lt;em&gt;month&lt;/em&gt;, &lt;em&gt;day&lt;/em&gt; and &lt;em&gt;day_fraction&lt;/em&gt;. In the R package it applies only when the day fraction comes from the text itself, not from a separate &lt;code&gt;day_fraction&lt;/code&gt; argument.&lt;/p&gt;"><sup>6</sup></a>. For example, ‘2025-02-29.5’ is the middle of the 29 February slot of 2025.</li>
 <li>Arbitrarily long inputs e.g. more than 100 UTF-8 bytes should be rejected.</li>
 <li>Subject to this overall limit, the fractional part can contain an arbitrary number of digits.</li>
 </ul>
@@ -478,11 +509,17 @@
 <p>For text <em>inputs</em>:</p>
 <ul>
 <li>All plus or minus signs included above are parsed (including for zero durations).</li>
+<li>The limit of 2000 years applies to the duration as written, i.e. before it is rounded to clicks. For example, ‘2000.000001 yr’ is invalid even though the fraction is less than half a click.</li>
 <li>The unit is user-specifiable. If non-blank then the unit text must be present and preceded by a space. (The default unit text is ‘yr’.)</li>
 <li>Arbitrarily long inputs e.g. more than 100 UTF-8 bytes should be rejected.</li>
 <li>Subject to this overall limit, the fractional part can contain an arbitrary number of digits.</li>
 </ul>
 </div>
+</div>
+<div class="section level2">
+<h2 id="versioning">Versioning<a class="anchor" aria-label="anchor" href="#versioning"></a>
+</h2>
+<p>This is version 2 of the <strong>datey</strong> specification. It uses a date mapping that is incompatible with version 1.</p>
 </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

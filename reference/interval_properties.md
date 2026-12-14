@@ -49,5 +49,5 @@ vector of `durationy`.
   interval$end
 #> [1] 2002-02-02.0
   interval$duration
-#> [1] 1.087671 yr
+#> [1] 1.087611 yr
 ```

@@ -111,9 +111,9 @@ d_0.5
 t_2001 - t_2000 # `datey` - `datey` is a `durationy`
 #> [1] 1 yr
 t_2000 + d_0.5  # `datey` + `durationy` is a `datey`
-#> [1] 2000-07-02.0
+#> [1] 2000-07-02.375
 t_2001 - d_0.5  # `datey` - `durationy` is a `datey`
-#> [1] 2000-07-02.0
+#> [1] 2000-07-02.375
 t_2000 + 0.5    # Arithmetic with numerics results in a double
 #> [1] 2000.5
 d_0.5 + d_0.5   # `durationy` + `durationy` is a `durationy`

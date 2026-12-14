@@ -7,7 +7,10 @@ YYYY-MM-DD.F... where .F... is the day fraction part.
 If include_day_fraction is TRUE then [.F...] is included even if it
 is 0 (i.e. .0).
 Note that a datey created as the end of a day (or with day fraction 1) will
-print as the start of the following day."><meta property="og:description" content="A datey is printed as either
+print as the start of the following day.
+29 February is on the annual grid in every year and so a datey
+reached by arithmetic can print as 29 February in a year that is not a
+leap year. See datey for details."><meta property="og:description" content="A datey is printed as either
 YYYY-MM-DD, i.e. ISO 8601 extended date format, or
 YYYY-MM-DD.F... where .F... is the day fraction part.
 
@@ -15,7 +18,10 @@ YYYY-MM-DD.F... where .F... is the day fraction part.
 If include_day_fraction is TRUE then [.F...] is included even if it
 is 0 (i.e. .0).
 Note that a datey created as the end of a day (or with day fraction 1) will
-print as the start of the following day."><meta property="og:image" content="https://r-datey.logmu.org/logo.svg"><link rel="preload" href="/fonts/Lisnoti-woff2/Lisnoti-Regular-latin.woff2" as="font" type="font/woff2" crossorigin></head><body>
+print as the start of the following day.
+29 February is on the annual grid in every year and so a datey
+reached by arithmetic can print as 29 February in a year that is not a
+leap year. See datey for details."><meta property="og:image" content="https://r-datey.logmu.org/logo.svg"><link rel="preload" href="/fonts/Lisnoti-woff2/Lisnoti-Regular-latin.woff2" as="font" type="font/woff2" crossorigin></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -23,7 +29,7 @@ print as the start of the following day."><meta property="og:image" content="htt
 
     <a class="navbar-brand me-2" href="../index.html">datey</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -65,6 +71,9 @@ print as the start of the following day."><meta property="og:image" content="htt
 is 0 (i.e. <code>.0</code>).</p>
 <p>Note that a <code>datey</code> created as the end of a day (or with day fraction 1) will
 print as the start of the following day.</p>
+<p>29 February is on the annual grid in every year and so a <code>datey</code>
+reached by arithmetic can print as 29 February in a year that is not a
+leap year. See <a href="datey.html">datey</a> for details.</p>
     </div>
 
     <div class="section level2">
@@ -122,8 +131,8 @@ printed. When <code>NULL</code>, <code>getOption("max.print")</code> used. Defau
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "2001-02-03.0"</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="va">start</span>, include_day_fraction <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span> <span class="co"># "2001-02-03"</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "2001-02-03"</span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="va">fractional</span><span class="op">)</span>                          <span class="co"># "2001-02-03.4447"</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "2001-02-03.4447"</span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="va">fractional</span><span class="op">)</span>                          <span class="co"># "2001-02-03.4448"</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "2001-02-03.4448"</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="va">mid</span><span class="op">)</span>                                 <span class="co"># "2001-02-03.5"</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "2001-02-03.5"</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="va">end</span><span class="op">)</span>                                 <span class="co"># "2001-02-04.0"</span></span></span>

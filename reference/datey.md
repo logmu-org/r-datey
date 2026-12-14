@@ -27,7 +27,7 @@ The generic types are as follows:
 
   (b) none of those parameters are provided, in which case `x` is
   interpreted as a fractional calendar year and rounded to the nearest 1
-  / 534 360 of a year (Banker's rounding). This unit is called a *click*
+  / 350 640 of a year (Banker's rounding). This unit is called a *click*
   and is the resolution of all **datey** arithmetic. For instance,
   `datey(2000.5)` means halfway through the year 2000.
 
@@ -68,6 +68,26 @@ The generic types are as follows:
   day*.
 
 The lengths of vector arguments must be multiples of each other.
+
+The annual grid has the same layout in every year. Each day is 960
+clicks except 29 February, which is 240 clicks, i.e. a quarter of the
+length of the other days. This means that a year is always 365.25 days
+and that adding a whole number of years to a date always gives the same
+month, day and day fraction in another year.
+
+The clicks for 29 February are on the grid in every year. In a year that
+is not a leap year they do not correspond to a calendar day:
+
+- They can be reached by arithmetic, e.g.
+  `start_day(2024, 2, 29) + durationy(1)`, and the result is shown as
+  29 February, e.g. `2025-02-29.0`.
+
+- They are rejected as inputs when a calendar date is expected. The
+  exception is text with *no* `day_fraction` argument, which accepts
+  29 February in any year so that the text of a `datey` can always be
+  converted back to the same `datey`.
+
+- The end of 28 February is the start of 1 March.
 
 Beware that `end_day()` will add a day to a `datey` that is already on a
 day boundary, *even if it was originally defined as an end day*.
@@ -209,9 +229,22 @@ try(datey(2001, day_fraction = 0))
 datey(2000) # Start of a year
 #> [1] 2000-01-01.0
 datey(2000.5) # Middle of a leap year
-#> [1] 2000-07-02.0
-datey(2001.5) # Middle of a non-leap year
-#> [1] 2001-07-02.5
+#> [1] 2000-07-02.375
+datey(2001.5) # Middle of a non-leap year is the same position in the year
+#> [1] 2001-07-02.375
+
+# Adding whole years keeps the month, day and day fraction:
+mid_day(2020, 4, 1) + durationy(0:4)
+#> [1] 2020-04-01.5 2021-04-01.5 2022-04-01.5 2023-04-01.5 2024-04-01.5
+
+# 29 February is on the grid in every year but is not a valid input
+# for a non-leap year:
+start_day(2024, 2, 29) + durationy(0:4)
+#> [1] 2024-02-29.0 2025-02-29.0 2026-02-29.0 2027-02-29.0 2028-02-29.0
+try(start_day(2025, 2, 29))
+#> Error : `day` must be 1 to M, where M is the number of days in the month.
+end_day(2025, 2, 28) == start_day(2025, 3, 1) # TRUE
+#> [1] TRUE
 
 # Convert base R date
 r_date <- as.Date("2001-02-03")

@@ -6,7 +6,8 @@
 
   A tour of the datey R package covering dates, durations and intervals.
 
-- [The datey specification](https://r-datey.logmu.org/articles/spec.md):
+- [The datey specification
+  v2](https://r-datey.logmu.org/articles/spec.md):
 
   The datey specification: mapping of dates and fractions of a day onto
   an annual grid, and rules for exact date and duration arithmetic.

@@ -12,6 +12,11 @@ it is 0 (i.e. `.0`).
 Note that a `datey` created as the end of a day (or with day fraction 1)
 will print as the start of the following day.
 
+29 February is on the annual grid in every year and so a `datey` reached
+by arithmetic can print as 29 February in a year that is not a leap
+year. See [datey](https://r-datey.logmu.org/reference/datey.md) for
+details.
+
 ## Usage
 
 ``` r
@@ -66,8 +71,8 @@ format(start)                               # "2001-02-03.0"
 #> [1] "2001-02-03.0"
 format(start, include_day_fraction = FALSE) # "2001-02-03"
 #> [1] "2001-02-03"
-format(fractional)                          # "2001-02-03.4447"
-#> [1] "2001-02-03.4447"
+format(fractional)                          # "2001-02-03.4448"
+#> [1] "2001-02-03.4448"
 format(mid)                                 # "2001-02-03.5"
 #> [1] "2001-02-03.5"
 format(end)                                 # "2001-02-04.0"

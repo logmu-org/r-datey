@@ -32,16 +32,18 @@ to ensure that they produce consistent results.
 ## An annual grid of *clicks*
 
 **datey** picks a single standardised and precise mapping from dates to
-*clicks*, where one click is 1 / 534 360 of a year, a number chosen so
-that 1/365 and 1/366 of a year, and useful fractions of days and years,
-are represented exactly.
+*clicks*, where one click is 1 / 350 640 of a year. All years are 365.25
+days long, with each day being 960 clicks, except 29 February, which is
+240 clicks, i.e. a quarter of a day. The number 350 640 ensures that
+useful fractions of a year, such as quarters, twelfths and 1/360, are
+represented exactly.
 
 Dates (`datey`) and durations (`durationy`) are stored internally as a
 count of *clicks*, which means that date and duration calculations
 reduce to plain old integer arithmetic.
 
-The practical import is that the two-steps-vs-one-step problem above
-does not arise:
+What this means in practice is that the two-steps-vs-one-step problem
+above does not arise:
 
 ``` r
 
@@ -65,6 +67,53 @@ operations.
 
 For full details see the [**datey**
 specification](https://r-datey.logmu.org/articles/spec.md).
+
+## Whole years and 29 February
+
+Because every year has the same layout, adding a whole number of years
+to a date always results in the same month and day in the later year, at
+the same point within the day. An age, a policy anniversary or the same
+period a year later is exact:
+
+``` r
+
+start_day(2020, 4, 1) + durationy(1)
+#> [1] 2021-04-01.0
+identical(start_day(2020, 4, 1) + durationy(1), start_day(2021, 4, 1))
+#> [1] TRUE
+```
+
+This answers the second question above. 29 February has a quarter-day
+slot on the grid in every year. In a non-leap year that slot corresponds
+to the instant of midnight between 28 February and 1 March. So
+2024‑02‑29 plus one year is 2025‑02‑29 on the grid, which **datey**
+never moves to a neighbouring day. Add another three years and you are
+back on a real 29 February:
+
+``` r
+
+leap_day <- start_day(2024, 2, 29)
+leap_day + durationy(1)
+#> [1] 2025-02-29.0
+leap_day + durationy(1) + durationy(3)
+#> [1] 2028-02-29.0
+identical(leap_day + durationy(1) + durationy(3), leap_day + durationy(4))
+#> [1] TRUE
+```
+
+You cannot create 2025‑02‑29 directly from a calendar date, so
+`start_day(2025, 2, 29)` is an error. On the grid it is the result of
+arithmetic.
+
+Other conventions exist, such as the *Actual/Actual (ISDA)* day-count
+convention or the per-day exposure weighting the UK CMI has used on
+occasion for mortality analysis. But all of them have to compromise
+somewhere in order to accommodate the (convenient) fiction that all
+years are the same length. For actuarial valuations and mortality
+analysis, **datey**’s approach is unlikely to be materially different in
+practice compared with those other approaches, but it does behave better
+in relation to annual addition (which is a commonplace for actuarial
+work).
 
 ## Fractions of a day
 
@@ -138,7 +187,7 @@ overlap
 
 # ... as a duration in years, ready to multiply by an annual rate
 durationy(overlap$end - overlap$start)
-#> [1] 0.251366 yr
+#> [1] 0.249829 yr
 ```
 
 ## What **datey** is *not* for
