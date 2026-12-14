@@ -9,10 +9,18 @@ const int ValidDateStartYear = 1000;
 const int ValidDateEndYear = 3000;
 const int ValidDurationMaxYears = 2000;
 
-const int ClicksPerYear = 534360;
+// Every year has the same layout on the grid: 365 days of 960 clicks each plus
+// 29 Feb, which is a quarter of the length of the other days (240 clicks).
+// 350640 = 365.25 * 960 = 2^4 * 3^2 * 5 * 487.
+// In a non-leap year the 29 Feb clicks do not correspond to a calendar day.
+const int ClicksPerYear = 350640;
 const int ClicksPerHalfYear = ClicksPerYear / 2;
-const int ClicksPerDay366 = ClicksPerYear / 366;
-const int ClicksPerDay365 = ClicksPerYear / 365;
+const int ClicksPerDay = 960;
+const int ClicksPerLeapDay = ClicksPerDay / 4;
+// Zero-based day of the year for 29 Feb, i.e. 31 + 28.
+const int LeapDayOfYear = 59;
+const int ClicksToStartOfLeapDay = LeapDayOfYear * ClicksPerDay;
+const int ClicksToStartOfMarch = ClicksToStartOfLeapDay + ClicksPerLeapDay;
 
 const double YearsPerClick = 1.0 / (double)ClicksPerYear;
 
@@ -48,7 +56,7 @@ bool isValidYear(int year);
 bool isValidMonth(int month);
 bool isValidDayFraction(double dayFraction);
 bool isLeapYear(int year);
-int dateyFromYMDF(int year, int month, int day, double dayFraction, bool strict);
+int dateyFromYMDF(int year, int month, int day, double dayFraction, bool strict, bool allowLeapDayInAnyYear = false);
 int startAnniversaryDayFromYMD(int year, int month, int day, bool strict);
 std::tuple<int, int, int, double> dateyToYMDF(int datey);
 std::tuple<int, int, int> dateyToStartAnniversaryYMD(int datey);

@@ -9,6 +9,57 @@
 constexpr int DaysToStartByMonth365[13] = { 0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334, 365 };
 constexpr int DaysToStartByMonth366[13] = { 0, 31, 60, 91, 121, 152, 182, 213, 244, 274, 305, 335, 366 };
 
+// The grid layout is the same for every year, so days are counted as if the
+// year were a leap year: `dayOfLeapYear` is zero-based and 29 Feb is day 59.
+
+int clicksToStartOfDay(int dayOfLeapYear)
+{
+  return dayOfLeapYear <= LeapDayOfYear
+    ? dayOfLeapYear * ClicksPerDay
+    : ClicksToStartOfMarch + (dayOfLeapYear - LeapDayOfYear - 1) * ClicksPerDay;
+}
+
+int dateyFromYearDayAndFraction(int year, int dayOfLeapYear, double dayFraction)
+{
+  int clicksInDay = dayOfLeapYear == LeapDayOfYear ? ClicksPerLeapDay : ClicksPerDay;
+  int fractionClicks = (int)roundBankers(dayFraction * clicksInDay);
+
+  // In a non-leap year the day after 28 Feb is 1 Mar, so the end of 28 Feb
+  // is the start of 1 Mar.
+  if (dayOfLeapYear == LeapDayOfYear - 1 && fractionClicks == ClicksPerDay && !isLeapYear(year))
+  {
+    fractionClicks += ClicksPerLeapDay;
+  }
+
+  return year * ClicksPerYear + clicksToStartOfDay(dayOfLeapYear) + fractionClicks;
+}
+
+// Splits clicks from the start of a year into the day (counted as if the year
+// were a leap year), the clicks into that day and the length of that day.
+void splitClicksFromStartOfYear(int clicks, int& dayOfLeapYear, int& clicksIntoDay, int& clicksInDay)
+{
+  if (clicks < ClicksToStartOfLeapDay)
+  {
+    dayOfLeapYear = clicks / ClicksPerDay;
+    clicksIntoDay = clicks - dayOfLeapYear * ClicksPerDay;
+    clicksInDay = ClicksPerDay;
+  }
+  else if (clicks < ClicksToStartOfMarch)
+  {
+    dayOfLeapYear = LeapDayOfYear;
+    clicksIntoDay = clicks - ClicksToStartOfLeapDay;
+    clicksInDay = ClicksPerLeapDay;
+  }
+  else
+  {
+    clicks -= ClicksToStartOfMarch;
+    int days = clicks / ClicksPerDay;
+    dayOfLeapYear = LeapDayOfYear + 1 + days;
+    clicksIntoDay = clicks - days * ClicksPerDay;
+    clicksInDay = ClicksPerDay;
+  }
+}
+
 bool isValidDatey(int clicks)
 {
   return clicks >= ValidDateStartClicks && clicks <= ValidDateEndClicks;
@@ -43,7 +94,7 @@ bool isLeapYear(int year)
   return ((uint32_t(year) * f) & m) <= t;
 }
 
-int dateyFromYMDF(int year, int month, int day, double dayFraction, bool strict)
+int dateyFromYMDF(int year, int month, int day, double dayFraction, bool strict, bool allowLeapDayInAnyYear)
 {
   if (!is1000To2999(year) || !isValidMonth(month) || day < 1 || !isValidDayFraction(dayFraction))
   {
@@ -85,24 +136,13 @@ int dateyFromYMDF(int year, int month, int day, double dayFraction, bool strict)
     }
   }
 
-  double clicksPerDay;
-  int const *daysToStartByMonth;
-  if (isLeapYear(year))
-  {
-    clicksPerDay = ClicksPerDay366;
-    daysToStartByMonth = DaysToStartByMonth366;
-  }
-  else
-  {
-    clicksPerDay = ClicksPerDay365;
-    daysToStartByMonth = DaysToStartByMonth365;
-  }
-
-  int daysToEndOfMonth = daysToStartByMonth[month];
-  int daysToStartOfMonth = daysToStartByMonth[month - 1];
+  // The number of days in the month depends on whether it's a leap year...
+  int const *daysToStartByMonth = allowLeapDayInAnyYear || isLeapYear(year)
+    ? DaysToStartByMonth366
+    : DaysToStartByMonth365;
 
   int dayLess1 = day - 1;
-  if (dayLess1 < 0 || dayLess1 >= daysToEndOfMonth - daysToStartOfMonth)
+  if (dayLess1 < 0 || dayLess1 >= daysToStartByMonth[month] - daysToStartByMonth[month - 1])
   {
     if (strict)
     {
@@ -111,11 +151,10 @@ int dateyFromYMDF(int year, int month, int day, double dayFraction, bool strict)
     return NA_INTEGER;
   }
 
-  int dayCount = daysToStartOfMonth + dayLess1;
+  // ...but the position of the day on the grid does not.
+  int dayOfLeapYear = DaysToStartByMonth366[month - 1] + dayLess1;
 
-  int fractionClicks = (int)roundBankers(dayFraction * clicksPerDay);
-
-  return year * ClicksPerYear + dayCount * clicksPerDay + fractionClicks;
+  return dateyFromYearDayAndFraction(year, dayOfLeapYear, dayFraction);
 }
 
 int startAnniversaryDayFromYMD(int year, int month, int day, bool strict)
@@ -168,21 +207,9 @@ int startAnniversaryDayFromYMD(int year, int month, int day, bool strict)
     return NA_INTEGER;
   }
 
-  int dayCount = daysToStartOfMonth + dayLess1;
+  int dayOfLeapYear = daysToStartOfMonth + dayLess1;
 
-  // End of 28 Feb is 59 = 31 + 28 days into the year
-  // Clicks per day is 1463 except for 29 Feb which is 365
-  int clicksFromStartYear;
-  if (dayCount <= 59)
-  {
-    clicksFromStartYear = dayCount * 1463;
-  }
-  else
-  {
-    clicksFromStartYear = (dayCount - 1) * 1463 + 365;
-  }
-
-  return year * ClicksPerYear + clicksFromStartYear;
+  return year * ClicksPerYear + clicksToStartOfDay(dayOfLeapYear);
 }
 
 std::tuple<int, int, int, double> dateyToYMDF(int datey)
@@ -193,32 +220,20 @@ std::tuple<int, int, int, double> dateyToYMDF(int datey)
   }
 
   int year = datey / ClicksPerYear;
-  int clicksRemaining = datey - year * ClicksPerYear;
 
-  int clicksPerDay;
-  int const *daysToStartByMonth;
-  if (isLeapYear(year))
-  {
-    clicksPerDay = ClicksPerDay366;
-    daysToStartByMonth = DaysToStartByMonth366;
-  }
-  else
-  {
-    clicksPerDay = ClicksPerDay365;
-    daysToStartByMonth = DaysToStartByMonth365;
-  }
-
-  int wholeDaysFromStartOfYear = clicksRemaining / clicksPerDay;
-  clicksRemaining -= wholeDaysFromStartOfYear * clicksPerDay;
+  // 29 Feb is reported for every year because its clicks are on the grid for
+  // every year. In a non-leap year they can be reached only by arithmetic.
+  int dayOfLeapYear, clicksIntoDay, clicksInDay;
+  splitClicksFromStartOfYear(datey - year * ClicksPerYear, dayOfLeapYear, clicksIntoDay, clicksInDay);
 
   for (int monthLess1 = 11; ; --monthLess1)
   {
-    int daysToStartOfMonth = daysToStartByMonth[monthLess1];
-    if (wholeDaysFromStartOfYear >= daysToStartOfMonth)
+    int daysToStartOfMonth = DaysToStartByMonth366[monthLess1];
+    if (dayOfLeapYear >= daysToStartOfMonth)
     {
-      int day = wholeDaysFromStartOfYear - daysToStartOfMonth + 1;
+      int day = dayOfLeapYear - daysToStartOfMonth + 1;
       int month = monthLess1 + 1;
-      double dayFraction = clicksRemaining / (double)clicksPerDay;
+      double dayFraction = clicksIntoDay / (double)clicksInDay;
       return std::make_tuple(year, month, day, dayFraction);
     }
   }
@@ -234,22 +249,11 @@ std::tuple<int, int, int> dateyToStartAnniversaryYMD(int datey)
     return std::make_tuple(NA_INTEGER, NA_INTEGER, NA_INTEGER);
   }
   int year = datey / ClicksPerYear;
-  int clicksFromStartOfYear = datey - year * ClicksPerYear;
 
-  const int start_02_29 = (31 + 28) * 1463;
-  const int start_03_01 = start_02_29 + 365;
-  if(clicksFromStartOfYear >= start_03_01)
-  {
-    // Assumes leap year calendar
-    clicksFromStartOfYear += 1463 - 365;
-  }
-  else if (clicksFromStartOfYear > start_02_29)
-  {
-    return std::make_tuple(NA_INTEGER, NA_INTEGER, NA_INTEGER);
-  }
+  int dayOfLeapYear, clicksIntoDay, clicksInDay;
+  splitClicksFromStartOfYear(datey - year * ClicksPerYear, dayOfLeapYear, clicksIntoDay, clicksInDay);
 
-  int wholeDaysFromStartOfYear = clicksFromStartOfYear / 1463;
-  if (clicksFromStartOfYear != wholeDaysFromStartOfYear * 1463)
+  if (clicksIntoDay != 0)
   {
     return std::make_tuple(NA_INTEGER, NA_INTEGER, NA_INTEGER);
   }
@@ -257,9 +261,9 @@ std::tuple<int, int, int> dateyToStartAnniversaryYMD(int datey)
   for (int monthLess1 = 11; ; --monthLess1)
   {
     int daysToStartOfMonth = DaysToStartByMonth366[monthLess1];
-    if (wholeDaysFromStartOfYear >= daysToStartOfMonth)
+    if (dayOfLeapYear >= daysToStartOfMonth)
     {
-      int day = wholeDaysFromStartOfYear - daysToStartOfMonth + 1;
+      int day = dayOfLeapYear - daysToStartOfMonth + 1;
       int month = monthLess1 + 1;
       return std::make_tuple(year, month, day);
     }
@@ -289,16 +293,11 @@ int dateyWithNewDayFraction(int datey, double dayFraction, bool strict)
   }
 
   int year = datey / ClicksPerYear;
-  int clicksToY = year * ClicksPerYear;
-  int clicksRemaining = datey - clicksToY;
 
-  int clicksPerDay = isLeapYear(year) ? ClicksPerDay366 : ClicksPerDay365;
+  int dayOfLeapYear, clicksIntoDay, clicksInDay;
+  splitClicksFromStartOfYear(datey - year * ClicksPerYear, dayOfLeapYear, clicksIntoDay, clicksInDay);
 
-  int day = clicksRemaining / clicksPerDay;
-  int clicksYToD = day * clicksPerDay;
-  int clicksDToF = roundBankers(dayFraction * clicksPerDay);
-
-  int clicks = clicksToY + clicksYToD + clicksDToF;
+  int clicks = dateyFromYearDayAndFraction(year, dayOfLeapYear, dayFraction);
 
   // 3000-01-01.0 + df > 0 can make illegal
   if (clicks > ValidDateEndClicks)
@@ -338,13 +337,10 @@ int dateyFromRDate(double rDate, bool strict)
   int julianDay = (int)floor + JulianDay_1970_01_01;
   int year = yearFromJulianDay(julianDay);
 
-  int clicksPerDay = isLeapYear(year) ? ClicksPerDay366 : ClicksPerDay365;
+  int dayOfLeapYear = julianDay - firstJulianDayOfYear(year);
+  if (dayOfLeapYear >= LeapDayOfYear && !isLeapYear(year)) { ++dayOfLeapYear; }
 
-  int day = julianDay - firstJulianDayOfYear(year);
-
-  return year * ClicksPerYear
-    + day * clicksPerDay
-    + (int)roundBankers((rDate - floor) * clicksPerDay);
+  return dateyFromYearDayAndFraction(year, dayOfLeapYear, rDate - floor);
 }
 */
 
@@ -368,13 +364,10 @@ int dateyFromRDateAndDayFraction(double rDate, double dayFraction, bool strict)
   int julianDay = (int)floor + JulianDay_1970_01_01;
   int year = yearFromJulianDay(julianDay);
 
-  int clicksPerDay = isLeapYear(year) ? ClicksPerDay366 : ClicksPerDay365;
+  int dayOfLeapYear = julianDay - firstJulianDayOfYear(year);
+  if (dayOfLeapYear >= LeapDayOfYear && !isLeapYear(year)) { ++dayOfLeapYear; }
 
-  int day = julianDay - firstJulianDayOfYear(year);
-
-  return year * ClicksPerYear
-    + day * clicksPerDay
-    + (int)roundBankers(dayFraction * clicksPerDay);
+  return dateyFromYearDayAndFraction(year, dayOfLeapYear, dayFraction);
 }
 
 int yearFromJulianDay(int julianDay)
@@ -537,7 +530,9 @@ int dateyFromRStringOnly(cpp11::r_string rString, bool strict, bool blankIsNA)
         }
       }
 
-      clicks = isValid ? dateyFromYMDF(year, month, day, dayFraction, strict) : NA_INTEGER;
+      // 29 Feb is accepted for every year here so that the text of a
+      // `datey` always round trips.
+      clicks = isValid ? dateyFromYMDF(year, month, day, dayFraction, strict, true) : NA_INTEGER;
     }
   }
 

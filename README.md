@@ -75,8 +75,8 @@ exit <- mid_day(2024, 3, 7) # Death is mid-day on average
 # ... or as a fractional calendar year (which will be rounded to grid precision)
 t <- datey(2021.234) # A date in the middle of the exposure period
 
-c(start, t, exit) # 2018-09-12.0 2021-03-27.4098 2024-03-07.5
-#> [1] 2018-09-12.0    2021-03-27.4098 2024-03-07.5
+c(start, t, exit) # 2018-09-12.0 2021-03-27.2188 2024-03-07.5
+#> [1] 2018-09-12.0    2021-03-27.2188 2024-03-07.5
 
 interval <- start %to% exit # Exposure period
 interval # [2018-09-12.0, 2024-03-07.5)
@@ -86,12 +86,12 @@ interval %includes% t # Test if a point in time is in an interval
 #> [1] TRUE
 
 exit - start      # Duration of exposure period
-#> [1] 5.485804 yr
+#> [1] 5.483915 yr
 interval$duration # Same thing
-#> [1] 5.485804 yr
+#> [1] 5.483915 yr
 
 interval$duration * 0.01 # Converted to years when mixed with plain numbers
-#> [1] 0.05485804
+#> [1] 0.05483915
 ```
 
 A hands-on guide is provided in [Get
@@ -104,13 +104,18 @@ use the **datey** name, logos or icons. The **datey** logo and icon
 files in `man/figures/logo.png`, `man/figures/logo.svg` and
 `pkgdown/favicon/` are Copyright 2026 Tim Gordon, all rights reserved.
 
-These are always fine and need no permission: - Saying that your
-software implements, supports or is compatible with **datey**. -
-Descriptive package names such as `rust-datey`. - Re-using the **datey**
-logo in connection with the above.
+These are always fine and need no permission:
 
-Please do not: - Name a package or product plainly `datey`. - Imply that
-your work is the official one. - Alter the **datey** logo files.
+- Saying that your software implements, supports or is compatible with
+  **datey**.
+- Descriptive package names such as `rust-datey`.
+- Re-using the **datey** logo in connection with the above.
+
+Please do not:
+
+- Name a package or product plainly `datey`.
+- Imply that your work is the official one.
+- Alter the **datey** logo files.
 
 If you want to do something not covered by these guidelines then please
 open an issue in this GitHub repo.

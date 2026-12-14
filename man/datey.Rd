@@ -107,7 +107,7 @@ are all provided, in which case \code{x} must be integral, or
 (b) none of those parameters are provided,
 in which case
 \code{x} is interpreted as a fractional calendar year and
-rounded to the nearest 1 / \ifelse{html}{\out{534&#x202F;360}}{534360} of a
+rounded to the nearest 1 / \ifelse{html}{\out{350&#x202F;640}}{350640} of a
 year (Banker's rounding). This unit is called a \emph{click} and is the
 resolution of all \strong{datey} arithmetic.
 For instance, \code{datey(2000.5)} means halfway through the year 2000.
@@ -141,6 +141,24 @@ Note that a \code{day_fraction} of 1 will add a day to a day boundary,
 
 The lengths of vector arguments must be multiples of each other.
 
+The annual grid has the same layout in every year. Each day is 960 clicks
+except 29 February, which is 240 clicks, i.e. a quarter of the length of
+the other days. This means that a year is always 365.25 days and that adding
+a whole number of years to a date always gives the same month, day and day
+fraction in another year.
+
+The clicks for 29 February are on the grid in every year.
+In a year that is not a leap year they do not correspond to a calendar day:
+\itemize{
+\item They can be reached by arithmetic, e.g. \code{start_day(2024, 2, 29) + durationy(1)}, and the result is shown as 29 February, e.g.
+\code{2025-02-29.0}.
+\item They are rejected as inputs when a calendar date is expected.
+The exception is text with \emph{no} \code{day_fraction} argument, which accepts
+29 February in any year so that the text of a \code{datey} can always be
+converted back to the same \code{datey}.
+\item The end of 28 February is the start of 1 March.
+}
+
 Beware that \code{end_day()} will add a day to a \code{datey} that is already on a
 day boundary, \emph{even if it was originally defined as an end day}.
 
@@ -165,7 +183,16 @@ try(datey(2001, day_fraction = 0))
 
 datey(2000) # Start of a year
 datey(2000.5) # Middle of a leap year
-datey(2001.5) # Middle of a non-leap year
+datey(2001.5) # Middle of a non-leap year is the same position in the year
+
+# Adding whole years keeps the month, day and day fraction:
+mid_day(2020, 4, 1) + durationy(0:4)
+
+# 29 February is on the grid in every year but is not a valid input
+# for a non-leap year:
+start_day(2024, 2, 29) + durationy(0:4)
+try(start_day(2025, 2, 29))
+end_day(2025, 2, 28) == start_day(2025, 3, 1) # TRUE
 
 # Convert base R date
 r_date <- as.Date("2001-02-03")

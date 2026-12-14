@@ -131,7 +131,7 @@ NULL
 #' @export
 is.na.datey <- function(x) {
   #clicks <- unclass(x)
-  #is.na(clicks) | clicks < 534360000L | clicks > 1603080000L
+  #is.na(clicks) | clicks < 350640000L | clicks > 1051920000L
   cpp_dateyIsNA(x)
 }
 #' @rdname is_NA
@@ -198,9 +198,13 @@ is_datey <- function(x) typeof(x) == "integer" && isa(x, c("datey", "datey_type"
 #' - `year` is an `integer` in \[1000,3000],
 #' - `month` is an `integer` in \[1,12],
 #' - `day` is an `integer` in \[1,N], where N is the number of days
-#' in the month specified by `year` and `month`, and
+#' in the month specified by `month`, taking February to have 29 days, and
 #' - `day_fraction` is a `double` in \[0,1) representing the fraction of the day,
 #' where e.g. 0 means the start and 0.5 means the middle of the day.
+#'
+#' 29&#xA0;February is on the annual grid in every year, so a `datey` reached by
+#' arithmetic can have `month` 2 and `day` 29 in a year that is not a leap
+#' year. See [datey] for details.
 #'
 #' If the `datey` was constructed using `end_day` or `day_fraction = 1` then
 #' `to_ymdf()` will return the *start* of the *next* day with `day_fraction =
@@ -280,7 +284,7 @@ to_ymdf <- function(x) {
 #'     (b)&#xA0;none of those parameters are provided,
 #'     in which case
 #'     `x` is interpreted as a fractional calendar year and
-#'     rounded to the nearest 1 / \ifelse{html}{\out{534&#x202F;360}}{534360} of a
+#'     rounded to the nearest 1 / \ifelse{html}{\out{350&#x202F;640}}{350640} of a
 #'     year (Banker's rounding). This unit is called a *click* and is the
 #'     resolution of all **datey** arithmetic.
 #'     For instance, `datey(2000.5)` means halfway through the year 2000.
@@ -316,6 +320,24 @@ to_ymdf <- function(x) {
 #' *even if it was originally defined as an end day*.
 #'
 #' The lengths of vector arguments must be multiples of each other.
+#'
+#' The annual grid has the same layout in every year. Each day is 960 clicks
+#' except 29&#xA0;February, which is 240 clicks, i.e. a quarter of the length of
+#' the other days. This means that a year is always 365.25 days and that adding
+#' a whole number of years to a date always gives the same month, day and day
+#' fraction in another year.
+#'
+#' The clicks for 29&#xA0;February are on the grid in every year.
+#' In a year that is not a leap year they do not correspond to a calendar day:
+#'
+#' - They can be reached by arithmetic, e.g. `start_day(2024, 2, 29) +
+#'   durationy(1)`, and the result is shown as 29&#xA0;February, e.g.
+#'   `2025-02-29.0`.
+#' - They are rejected as inputs when a calendar date is expected.
+#'   The exception is text with *no* `day_fraction` argument, which accepts
+#'   29&#xA0;February in any year so that the text of a `datey` can always be
+#'   converted back to the same `datey`.
+#' - The end of 28&#xA0;February is the start of 1&#xA0;March.
 #'
 #' Beware that `end_day()` will add a day to a `datey` that is already on a
 #' day boundary, *even if it was originally defined as an end day*.
@@ -377,7 +399,16 @@ to_ymdf <- function(x) {
 #'
 #' datey(2000) # Start of a year
 #' datey(2000.5) # Middle of a leap year
-#' datey(2001.5) # Middle of a non-leap year
+#' datey(2001.5) # Middle of a non-leap year is the same position in the year
+#'
+#' # Adding whole years keeps the month, day and day fraction:
+#' mid_day(2020, 4, 1) + durationy(0:4)
+#'
+#' # 29 February is on the grid in every year but is not a valid input
+#' # for a non-leap year:
+#' start_day(2024, 2, 29) + durationy(0:4)
+#' try(start_day(2025, 2, 29))
+#' end_day(2025, 2, 28) == start_day(2025, 3, 1) # TRUE
 #'
 #' # Convert base R date
 #' r_date <- as.Date("2001-02-03")
@@ -478,7 +509,7 @@ datey.integer <- function(x, month = NULL, day = NULL, day_fraction = NULL, stri
   in_range <- x >= 1000L & x <= 3000L
   if (strict && !all(in_range, na.rm = TRUE)) stop("Year must be in [1000, 3000].", call. = FALSE)
   x <- pmax(1000L, pmin(3000L, x))
-  clicks <- ifelse(in_range, x * 534360L, NA_integer_)
+  clicks <- ifelse(in_range, x * 350640L, NA_integer_)
   datey_from_clicks(clicks)
 }
 #' @rdname datey
@@ -491,7 +522,7 @@ datey.double <- function(x, month = NULL, day = NULL, day_fraction = NULL, stric
   in_range <- x >= 1000 & x <= 3000
   if (strict && !all(in_range, na.rm = TRUE)) stop("Year must be in [1000, 3000].", call. = FALSE)
   #x <- pmax(1000, pmin(3000, x))
-  clicks <- ifelse(in_range, x * 534360L, NA_real_)
+  clicks <- ifelse(in_range, x * 350640L, NA_real_)
   datey_from_clicks(clicks)
 }
 #' @rdname datey
@@ -529,22 +560,16 @@ datey.POSIXlt <- function(x, day_fraction = NULL, strict = TRUE, ...) {
   year <- as.integer(x$year) + 1900L
 
   seconds <- (((x$yday * 24 + x$hour) * 60 + x$min) * 60 + x$sec)
-  # (366 or 365) * 24 * 60 * 60
-  seconds_in_year <- ifelse(is_leap_year(year), 31622400, 31536000)
-  year_fraction <- seconds / seconds_in_year
-  # Ignore leap seconds added on 30 June
-  # But leap seconds on 31 December would take the fraction over 1
-  year_fraction <- pmin(1, year_fraction)
 
   in_range <- year >= 1000L & (year < 3000L | (year == 3000L & seconds == 0))
   if (strict && !all(in_range, na.rm = TRUE)) stop("Invalid POSIX date.", call. = FALSE)
 
-  # We round here for better accuracy but this means we miss 3000 + eps
-  year <- pmax(1000L, pmin(3000L, year))
-  clicks <- year * 534360L + as.integer(round(year_fraction * 534360))
-  clicks <- ifelse(in_range, clicks, NA_integer_)
+  # A leap second would take the fraction over 1
+  seconds_in_day <- (x$hour * 60 + x$min) * 60 + x$sec
+  time_fraction <- pmin(1, seconds_in_day / 86400)
 
-  x <- datey_from_clicks(clicks)
+  x <- datey_from_ymdf(year, x$mon + 1L, x$mday, time_fraction, strict = FALSE)
+  x[!in_range] <- NA_datey_
   datey.datey(x, day_fraction, strict)
 }
 #' @rdname datey
@@ -603,25 +628,27 @@ xxx_day <- function(x, month, day, day_fraction, strict, blank_is_NA) {
 #'
 #' `is_mid_day()` checks whether `x` is the middle of a day.
 #'
-#' These properties are *not* necessarily preserved when a duration of
-#' *n*&#xA0;years is added or subtracted. If that's critical (e.g. for
-#' dataset anniversaries) then use [anniversary days][anniversary_days].
+#' These properties are preserved when a duration of *n*&#xA0;years is added
+#' or subtracted because the annual grid has the same layout in every year.
+#'
+#' 29&#xA0;February is on the grid in every year (see [datey]) and so its start
+#' and middle are also recognised in years that are not leap years.
 #'
 #' @param x The `datey` to test.
 #' @returns A vector of `logical`. Elements of the `datey` vector that are
 #' `NA_datey_` will result in `NA` elements of the result vector.
 #' @examples
 #' # Create (NA, 0 days, 1/4 day, 1/2 day):
-#' t <- datey(c(NA_real_, 2000, 2000 + 0.25/366, 2000 + 0.5/366))
+#' t <- datey(c(NA_real_, 2000, 2000 + 0.25/365.25, 2000 + 0.5/365.25))
 #' t # <NA>  2000-01-01.0  2000-01-01.25 2000-01-01.5
 #'
 #' is_start_day(t) # NA  TRUE FALSE FALSE
 #' is_mid_day(t)   # NA FALSE FALSE  TRUE
 #'
-#' # Properties are not necessarily preserved between years:
+#' # Properties are preserved between years:
 #' t <- start_day(2000,7,1) # Leap year
 #' is_start_day(t) # TRUE
-#' is_start_day(t + durationy(1)) # FALSE
+#' is_start_day(t + durationy(1)) # TRUE
 #' @seealso [datey], [anniversary_days]
 #' @name is_xxx_day
 NULL
@@ -631,20 +658,28 @@ NULL
 is_start_day <- function(x) {
   ensure_is_datey(x)
   clicks <- convert_datey_to_valid_clicks(x)
-  year <- clicks %/% 534360L
-  clicks_per_day <- ifelse(is_leap_year(year), 1460L, 1464L)
-  day_fraction_clicks <- clicks %% clicks_per_day
-  day_fraction_clicks == 0L
+  clicks_from_start_year <- clicks %% 350640L
+  # Start of 29 Feb is (31 + 28) * 960 = 56640 and it lasts 240 clicks,
+  # so the start of 1 Mar is 56880
+  clicks_to_test <- ifelse(clicks_from_start_year >= 56880L, clicks_from_start_year - 240L, clicks_from_start_year)
+  clicks_to_test %% 960L == 0L
 }
 #' @rdname is_xxx_day
 #' @export
 is_mid_day <- function(x) {
   ensure_is_datey(x)
   clicks <- convert_datey_to_valid_clicks(x)
-  year <- clicks %/% 534360L
-  clicks_per_day <- ifelse(is_leap_year(year), 1460L, 1464L)
-  day_fraction_clicks <- clicks %% clicks_per_day
-  day_fraction_clicks == clicks_per_day %/% 2L
+  clicks_from_start_year <- clicks %% 350640L
+  # 29 Feb is [56640, 56880), so its middle is 56760
+  ifelse(
+    clicks_from_start_year < 56640L,
+    clicks_from_start_year %% 960L == 480L,
+    ifelse(
+      clicks_from_start_year < 56880L,
+      clicks_from_start_year == 56760L,
+      (clicks_from_start_year - 56880L) %% 960L == 480L
+    )
+  )
 }
 
 #' Convert a `datey` to calendar years (including fractional part)
@@ -654,9 +689,10 @@ is_mid_day <- function(x) {
 #' including a fractional part that represents the
 #' proportion of the calendar year that has elapsed.
 #'
-#' For example, the middle of 2000-10-01 is precisely three-quarters through
-#' the (leap) year 2000 and so `as.double(mid_day(2000,10,1))` results in
-#' `2000.75`.
+#' Every year is 365.25 days on the annual grid, with 29&#xA0;February taking
+#' a quarter of a day. For example, the start of 2000-07-02 is 182.25 days into
+#' the year and so `as.double(start_day(2000,7,2))` results in
+#' `2000 + 182.25 / 365.25`.
 #'
 #' `as.numeric()` is the same as `as.double()`.
 #'
@@ -670,7 +706,7 @@ is_mid_day <- function(x) {
 #' @returns A vector of `double`.
 #' @examples
 #' t <- datey(2000.75)
-#' t                   # 2000-10-01.5
+#' t                   # 2000-10-01.6875
 #' as.double(t)        # 2000.75
 #' as.numeric(t)       # 2000.75
 #' as.integer(t)       # 2000
@@ -683,7 +719,7 @@ NULL
 #' @export
 as.double.datey <- function(x, ...) {
   clicks <- convert_datey_to_valid_clicks(x)
-  clicks / 534360
+  clicks / 350640
 }
 #' @rdname as_years_datey
 #' @export
@@ -692,7 +728,7 @@ as.integer.datey <- function(x, ...) {
   # For dates, we know that clicks are positive and hence we can use integer
   # division safely.
   # (This is *not* the case for durations, which can be negative.)
-  clicks %/% 534360L
+  clicks %/% 350640L
 }
 
 #' Format or print a `datey`
@@ -707,6 +743,10 @@ as.integer.datey <- function(x, ...) {
 #'
 #' Note that a `datey` created as the end of a day (or with day fraction 1) will
 #' print as the start of the following day.
+#'
+#' 29&#xA0;February is on the annual grid in every year and so a `datey`
+#' reached by arithmetic can print as 29&#xA0;February in a year that is not a
+#' leap year. See [datey] for details.
 #' @param x The `datey` to print or format.
 #' @param include_day_fraction Whether to include the fractional day part.
 #' Defaults to `TRUE`.
@@ -723,7 +763,7 @@ as.integer.datey <- function(x, ...) {
 #'
 #' format(start)                               # "2001-02-03.0"
 #' format(start, include_day_fraction = FALSE) # "2001-02-03"
-#' format(fractional)                          # "2001-02-03.4447"
+#' format(fractional)                          # "2001-02-03.4448"
 #' format(mid)                                 # "2001-02-03.5"
 #' format(end)                                 # "2001-02-04.0"
 #' @seealso [datey]
@@ -765,24 +805,21 @@ print.datey <- function(x, include_day_fraction = TRUE, max = NULL, ...) {
 #' Anniversary days
 #'
 #' @description
-#' The position of a date relative to the start of its calendar year depends on
-#' whether that calendar year is a leap year or not.
-#' This means that in **datey** (and reality!) the start of 2020-04-01 plus
-#' 1&#xA0;year is not equal to the start of 2021-04-01.
+#' The annual grid has the same layout in every year, with 29&#xA0;February
+#' always taking a quarter of the length of the other days.
+#' This means that the start of every day is an anniversary day:
+#' adding a whole number of years always gives the start of the same month
+#' and day in another year.
 #'
-#' This is by design and is usually precisely what's required.
-#' But this behaviour can be awkward when anniversaries are the focus
-#' and, fictitious as it may be, the position of a date in a year is required to
-#' be the same regardless of whether the year is or is not a leap year.
+#' These functions date from when that was not the case and are retained for
+#' compatibility:
 #'
-#' To help with such cases, **datey** also provides anniversary days,
-#' which assume every year has 366 days but that 29 February is just under
-#' a quarter of the length of the other days. This convenient fiction ensures
-#' that anniversaries always occur at the same point in the year.
-#'
-#' These functions are intended for special cases, e.g. when anniversaries are
-#' used to define datasets.
-#' *For standard calculations, the normal approach is recommended.*
+#' - `start_anniversary_day()` is the same as [start_day()] except that
+#'   29&#xA0;February is valid for all years.
+#' - `is_start_anniversary_day()` is the same as [is_start_day()].
+#' - `start_anniversary_day_to_ymd()` is the same as [to_ymdf()] except that
+#'   it has no `day_fraction` and all components are `NA` if the `datey` is
+#'   not the start of a day.
 #'
 #' @param x The `datey` to test or deconstruct.
 #' @param year,month,day
@@ -807,14 +844,10 @@ print.datey <- function(x, include_day_fraction = TRUE, max = NULL, ...) {
 #' If the `datey` is not the start of an anniversary day then
 #' all components are `NA`.
 #' @examples
-#' # Adding whole years to the start of a day can leave the day boundary,
-#' # because days in a leap year are shorter:
-#' t <- start_day(2020, 4, 1) + durationy(0:4)
-#' t
-#' is_start_day(t)
-#'
-#' # Anniversary days stay on the anniversary:
+#' # Adding whole years to the start of a day stays on the same day:
 #' anniversary <- start_anniversary_day(2020, 4, 1) + durationy(0:4)
+#' anniversary
+#' identical(anniversary, start_day(2020, 4, 1) + durationy(0:4))
 #' is_start_anniversary_day(anniversary)
 #' as.data.frame(start_anniversary_day_to_ymd(anniversary))
 #'
@@ -822,12 +855,8 @@ print.datey <- function(x, include_day_fraction = TRUE, max = NULL, ...) {
 #' leap_day <- start_anniversary_day(2020, 2, 29) + durationy(0:4)
 #' as.data.frame(start_anniversary_day_to_ymd(leap_day))
 #'
-#' # The cost is that anniversary days rarely match calendar days. Indeed, in
-#' # 2020, a leap year, the 1 April anniversary day starts on 31 March:
-#' anniversary[1:2]
-#'
-#' # Anniversary day deconstruction is NA for non-anniversary days:
-#' as.data.frame(start_anniversary_day_to_ymd(start_day(2020, 4, 1)))
+#' # Anniversary day deconstruction is NA other than at the start of a day:
+#' as.data.frame(start_anniversary_day_to_ymd(mid_day(2020, 4, 1)))
 #' @seealso [datey], [datey_components], [is_xxx_day]
 #' @name anniversary_days
 NULL
@@ -857,11 +886,5 @@ start_anniversary_day <- function(year, month, day, strict = TRUE) {
 #' @rdname anniversary_days
 #' @export
 is_start_anniversary_day <- function(x) {
-  ensure_is_datey(x)
-  clicks <- convert_datey_to_valid_clicks(x)
-  clicks_from_start_year <- clicks %% 534360L
-  # Start 29 Feb is (31 + 28) * 1463 = 86317
-  clicks_to_test <- ifelse(clicks_from_start_year <= 86317L, clicks_from_start_year, clicks_from_start_year - 365L)
-  day_fraction_clicks <- clicks_to_test %% 1463L
-  day_fraction_clicks == 0L
+  is_start_day(x)
 }

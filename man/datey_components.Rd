@@ -39,10 +39,14 @@ In this breakdown,
 \item \code{year} is an \code{integer} in [1000,3000],
 \item \code{month} is an \code{integer} in [1,12],
 \item \code{day} is an \code{integer} in [1,N], where N is the number of days
-in the month specified by \code{year} and \code{month}, and
+in the month specified by \code{month}, taking February to have 29 days, and
 \item \code{day_fraction} is a \code{double} in [0,1) representing the fraction of the day,
 where e.g. 0 means the start and 0.5 means the middle of the day.
 }
+
+29 February is on the annual grid in every year, so a \code{datey} reached by
+arithmetic can have \code{month} 2 and \code{day} 29 in a year that is not a leap
+year. See \link{datey} for details.
 
 If the \code{datey} was constructed using \code{end_day} or \code{day_fraction = 1} then
 \code{to_ymdf()} will return the \emph{start} of the \emph{next} day with \code{day_fraction = 0}.

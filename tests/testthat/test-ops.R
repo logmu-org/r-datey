@@ -98,6 +98,82 @@ test_that("datey and durationy arithmetic operators", {
   expect_identical(D_15 - D_5, D_10)
 })
 
+test_that("adding whole years preserves month, day and day fraction", {
+
+  testX <- function(year, month, day, day_fraction) {
+    x <- datey(year, month, day, day_fraction)
+
+    for (n in c(-101L, -4L, -1L, 1L, 2L, 3L, 4L, 100L)) {
+      y <- x + durationy(n)
+
+      expect_identical(y$year, as.integer(year) + n)
+      expect_identical(y$month, as.integer(month))
+      expect_identical(y$day, as.integer(day))
+      expect_equal(y$day_fraction, day_fraction)
+      expect_identical(y - x, durationy(n))
+      expect_identical(y - durationy(n), x)
+
+      if (!(month == 2 && day == 29) || is_leap_year(year + n)) {
+        expect_identical(y, datey(year + n, month, day, day_fraction))
+      }
+    }
+  }
+
+  # 2000 and 2024 are leap years, 1900, 2023 and 2100 are not
+  for (year in c(1900L, 2000L, 2023L, 2024L, 2100L)) {
+    for (day_fraction in c(0, 1 / 960, 240 / 960, 480 / 960, 959 / 960)) {
+      testX(year, 1, 1, day_fraction)
+      testX(year, 2, 28, day_fraction)
+      testX(year, 3, 1, day_fraction)
+      testX(year, 7, 15, day_fraction)
+      testX(year, 12, 31, day_fraction)
+    }
+  }
+  for (year in c(2000L, 2024L)) {
+    for (day_fraction in c(0, 1 / 240, 60 / 240, 120 / 240, 239 / 240)) {
+      testX(year, 2, 29, day_fraction)
+    }
+  }
+})
+
+test_that("adding whole years to `start_day()` and `mid_day()` gives the same day", {
+
+  testX <- function(year, month, day) {
+    for (n in c(-3L, -1L, 1L, 4L, 99L)) {
+      expect_identical(start_day(year, month, day) + durationy(n), start_day(year + n, month, day))
+      expect_identical(mid_day(year, month, day) + durationy(n), mid_day(year + n, month, day))
+      expect_identical(end_day(year, month, day) + durationy(n), end_day(year + n, month, day))
+    }
+  }
+
+  for (year in c(1900L, 2000L, 2023L, 2024L)) {
+    testX(year, 1, 1)
+    testX(year, 2, 1)
+    testX(year, 3, 1)
+    testX(year, 10, 1)
+    testX(year, 12, 31)
+  }
+
+  # 28 Feb ends at a different grid point in leap years, so `end_day()`
+  # is checked separately
+  for (year in c(1900L, 2000L, 2023L, 2024L)) {
+    for (n in c(-3L, -1L, 1L, 4L, 99L)) {
+      expect_identical(start_day(year, 2, 28) + durationy(n), start_day(year + n, 2, 28))
+      expect_identical(mid_day(year, 2, 28) + durationy(n), mid_day(year + n, 2, 28))
+    }
+  }
+
+  # 29 Feb of a leap year moves to the 29 Feb slot of every other year
+  for (n in c(-4L, -1L, 1L, 4L, 76L)) {
+    shifted <- start_day(2024, 2, 29) + durationy(n)
+    expect_identical(format(shifted), paste0(2024L + n, "-02-29.0"))
+    expect_identical(format(mid_day(2024, 2, 29) + durationy(n)), paste0(2024L + n, "-02-29.5"))
+    if (is_leap_year(2024L + n)) {
+      expect_identical(shifted, start_day(2024L + n, 2, 29))
+    }
+  }
+})
+
 test_that("undefined operators throw errors for dateys", {
 
   T1 <- datey(1999)

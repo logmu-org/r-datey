@@ -1,5 +1,5 @@
 ---
-title: "The datey specification"
+title: "The datey specification v2"
 description: "The datey specification: mapping of dates and fractions of a day onto an annual grid, and rules for exact date and duration arithmetic."
 output:
   rmarkdown::html_vignette:
@@ -52,15 +52,33 @@ Banker's rounding[^bankers-rounding] means round a `double` to the nearest integ
 
 The **datey** system assumes the following:
 
-- All calendar years have the same duration.
+- All calendar years have the same duration and the same layout of days.
 
-- Within a calendar year, all days have the same duration.
+- Every day other than 29&#xA0;February ('an ordinary day') has the same
+  duration, 1&#x202F;/&#x202F;365.25 of a year.
 
-- Time is granular, with the smallest indivisible unit being a *click*, which is 1&#x202F;/&#x202F;534&#x202F;360 of a year.
+- 29&#xA0;February lasts a quarter of a day and exists in *every* year, i.e.
+  including non-leap years.
 
-The first two assumptions imply that days in leap years count as 1&#x202F;/&#x202F;366 of a year but those in non-leap years count as 1&#x202F;/&#x202F;365 of a year[^precedents].
+- Time is granular, with the smallest indivisible unit being a *click*, which is 1&#x202F;/&#x202F;350&#x202F;640 of a year.
 
-[^precedents]: This is one of many possible conventions for adjusting days so that annual periods are in some sense uniform. It is not without precedent: it has in the past been used by the UK CMI for mortality analysis and it coincides with the *Actual/Actual (ISDA)* day-count convention in derivatives markets.
+It follows that an ordinary day is 960&#xA0;clicks and 29&#xA0;February is 240&#xA0;clicks. Counting clicks from the start of a year,
+
+- 1&#xA0;January to 28&#xA0;February start at 960 × the number of preceding days
+  in the year,
+- 29&#xA0;February occupies [56&#x202F;640, 56&#x202F;880), and
+- 1&#xA0;March starts at 56&#x202F;880.
+
+Because every year has the same layout, adding a whole number of years to a date gives the same month and day in the later year, at the same point within the
+day, including 29&#xA0;February. Ages, policy anniversaries and year-on-year comparisons of periods are therefore exact.
+
+In a non-leap year the 240&#xA0;clicks of 29&#xA0;February do not correspond to
+a real calendar day. Instead they all represent the same instant: midnight between 28&#xA0;February and 1&#xA0;March. They are nevertheless valid `datey`s. They cannot be created from a calendar date but they can arise from arithmetic (for example 2024&#x2011;02&#x2011;29 plus 1&#xA0;year) and from their own text representation. They are never adjusted to a neighbouring day and they map back to 29&#xA0;February of that year. This is what allows 2024&#x2011;02&#x2011;29 plus 1&#xA0;year plus 3&#xA0;years to land back on 2028&#x2011;02&#x2011;29.
+
+The number of clicks in a year, 350&#x202F;640 = 2<sup>4</sup> × 3<sup>2</sup> × 5 × 487, ensures that
+
+- a year divides exactly into 1, 1&#x202F;/&#x202F;4, 1&#x202F;/&#x202F;12, 1&#x202F;/&#x202F;60, 1&#x202F;/&#x202F;180 and 1&#x202F;/&#x202F;360 parts and each of those parts has an exact midpoint, and
+- the sum of any two valid `datey`s fits in an `integer`.
 
 Any other variation arising from, for instance, time zones, daylight saving time or leap seconds is out of scope -- allowance for these must be done *outside* the **datey** system.
 
@@ -102,22 +120,22 @@ A `datey` can be defined direct as the *duration in years* from the start of the
     - For a `datey`, if the *duration in years* is less than 1000 or greater than 3000.
     - For a `durationy`, if the absolute value of the *duration in years* is greater than 2000.
 
-1. Otherwise the resulting number of clicks is the *duration in years* multiplied by 534&#x202F;360,  then rounded using banker's rounding and finally converted to `integer` .
+1. Otherwise the resulting number of clicks is the *duration in years* multiplied by 350&#x202F;640,  then rounded using banker's rounding and finally converted to `integer` .
 
 Worked examples:
 
 |Target type| Duration in years | Clicks | Calculation
 |:---|:---:|---:|:---|
 |`datey`|999.99 | Invalid | |
-|`datey`|1000 |  534&#x202F;360&#x202F;000 | 1000&#xA0;×&#xA0;534&#x202F;360 |
-|`datey`|1999.75 | 1&#x202F;068&#x202F;586&#x202F;410 | 1999.75&#xA0;×&#xA0;534&#x202F;360 |
-|`datey`|3000 | 1&#x202F;603&#x202F;080&#x202F;000 | 3000&#xA0;×&#xA0;534&#x202F;360 |
+|`datey`|1000 |  350&#x202F;640&#x202F;000 | 1000&#xA0;×&#xA0;350&#x202F;640 |
+|`datey`|1999.75 | 701&#x202F;192&#x202F;340 | 1999.75&#xA0;×&#xA0;350&#x202F;640 |
+|`datey`|3000 | 1&#x202F;051&#x202F;920&#x202F;000 | 3000&#xA0;×&#xA0;350&#x202F;640 |
 |`datey`|3000.01 | Invalid | |
-|`durationy`|+1 | +534&#x202F;360 |
-|`durationy`|−2.75 | −1&#x202F;469&#x202F;490| −2.75&#xA0;×&#xA0;534&#x202F;360|
-|`durationy`| ±0.5&#xA0;/&#xA0;534&#x202F;360 | 0 | round(±0.5)|
-|`durationy`| +1.5&#xA0;/&#xA0;534&#x202F;360 | +2 | round(+1.5)|
-|`durationy`| −1.5&#xA0;/&#xA0;534&#x202F;360 | −2 | round(−1.5)|
+|`durationy`|+1 | +350&#x202F;640 |
+|`durationy`|−2.75 | −964&#x202F;260| −2.75&#xA0;×&#xA0;350&#x202F;640|
+|`durationy`| ±0.5&#xA0;/&#xA0;350&#x202F;640 | 0 | round(±0.5)|
+|`durationy`| +1.5&#xA0;/&#xA0;350&#x202F;640 | +2 | round(+1.5)|
+|`durationy`| −1.5&#xA0;/&#xA0;350&#x202F;640 | −2 | round(−1.5)|
 |`durationy`|±2000.01 |Invalid||
 
 
@@ -138,19 +156,21 @@ The mapping as a function of `integer` *year*, *month* and *day*, and `double` *
 
     Other than the above special cases, if any of *year*, *month*, *day* or *day_fraction* are invalid then the result is invalid. 
 
-1. Determine whether *year* is a leap year using the proleptic Gregorian calendar.
+    The number of days in February depends on whether *year* is a leap year using the proleptic Gregorian calendar, so 29&#xA0;February is invalid in a non-leap year.
 
-1. Define *clicks_per_day* as 1460 if *year* is a leap year and 1464 otherwise.
+1. Define the `integer` *grid_day* as the number of days from the start of a *leap* year to the start of *month*, plus *day* − 1. Leap year month lengths are used whatever *year* is because every year has the same layout on the grid. *grid_day* is 59 for 29&#xA0;February and 60 for 1&#xA0;March.
 
-1. Define the `integer` *days_to_start_of_month* as the number of days from the start of the year to the start of *month*, allowing for whether *year* is a leap year.
+1. Define the `integer` *clicks_to_start_of_day* as *grid_day* × 960 if *grid_day* ≤ 59, and otherwise as 56&#x202F;880 + (*grid_day* − 60) × 960.
 
-1. Define the `integer` *day_count* as *days_to_start_of_month* + *day* − 1. 
+1. Define *clicks_in_day* as 240 if *grid_day* is 59 (29&#xA0;February) and 960 otherwise.
 
-1. Define the `integer` *fraction_clicks* as *day_fraction* × *clicks_per_day* rounded to `integer` using banker's rounding. 
+1. Define the `integer` *fraction_clicks* as *day_fraction* × *clicks_in_day* rounded to `integer` using banker's rounding.
+
+1. If *year* is not a leap year, the date is 28&#xA0;February and *fraction_clicks* is 960, then add 240 to *fraction_clicks*. This makes the end of 28&#xA0;February the same as the start of 1&#xA0;March in a non-leap year.
 
 1. The resulting number of clicks is defined as the `integer` calculation
 
-    *year* × 534&#x202F;360  + *day_count* × *clicks_per_day* + *fraction_clicks*
+    *year* × 350&#x202F;640  + *clicks_to_start_of_day* + *fraction_clicks*
 
 For convenience, a **datey** implementation should also provide a mapping to a `datey` from the *start*, *middle* and *end* of a date defined as:
 
@@ -160,33 +180,37 @@ For convenience, a **datey** implementation should also provide a mapping to a `
 
 where *datey_from_YMDF* is the above algorithm as a function of *year*, *month*, *day* and *day_fraction*.
 
+With these definitions, the end of any day is the same `datey` as the start of the following calendar day, so the intervals for consecutive calendar days are contiguous.
+
 Worked examples:
 
 | Point in time | Clicks | Calculation
 |:---|---:|:---|
-| Start of 2000 | 1&#x202F;068&#x202F;720&#x202F;000| 2000&#xA0;×&#xA0;534&#x202F;360|
-|Middle of 2000&#x2011;01&#x2011;01 | 1&#x202F;068&#x202F;720&#x202F;730 | 2000 is a leap year and therefore there are 534&#x202F;360&#xA0;/&#xA0;366 = 1460&#xA0;clicks in each day. The middle of 2000&#x2011;01&#x2011;01 is half a day into the year 2000 and therefore the number of clicks is 2000&#xA0;×&#xA0;534&#x202F;360 + 1460&#xA0;/&#xA0;2.|
-|End of 2021&#x2011;03&#x2011;15 | 1&#x202F;080&#x202F;049&#x202F;896 | 2021 is a not a leap year and therefore there are 534&#x202F;360&#xA0;/&#xA0;365 = 1464&#xA0;clicks in each day. The number of days from the start of 2021 to the end of 2021&#x2011;03&#x2011;15 is 31&#xA0;+&#xA0;28&#xA0;+&#xA0;15 = 74. Hence the number of clicks is 2021&#xA0;×&#xA0;534&#x202F;360 + 74&#xA0;×&#xA0;1460.|
+| Start of 2000 | 701&#x202F;280&#x202F;000| 2000&#xA0;×&#xA0;350&#x202F;640|
+|Middle of 2000&#x2011;01&#x2011;01 | 701&#x202F;280&#x202F;480 | The middle of 2000&#x2011;01&#x2011;01 is half a day into the year 2000 and therefore the number of clicks is 2000&#xA0;×&#xA0;350&#x202F;640 + 960&#xA0;/&#xA0;2.|
+|Middle of 2024&#x2011;02&#x2011;29 | 709&#x202F;752&#x202F;120 | 29&#xA0;February starts 56&#x202F;640&#xA0;clicks into the year and lasts 240&#xA0;clicks. Hence the number of clicks is 2024&#xA0;×&#xA0;350&#x202F;640 + 56&#x202F;640 + 240&#xA0;/&#xA0;2.|
+|End of 2021&#x2011;03&#x2011;15 | 708&#x202F;714&#x202F;720 | 1&#xA0;March starts 56&#x202F;880&#xA0;clicks into every year, including non-leap years such as 2021. The end of 2021&#x2011;03&#x2011;15 is 15&#xA0;days after that. Hence the number of clicks is 2021&#xA0;×&#xA0;350&#x202F;640 + 56&#x202F;880 + 15&#xA0;×&#xA0;960.|
+|End of 2025&#x2011;02&#x2011;28 | 710&#x202F;102&#x202F;880 | 2025 is not a leap year, so *fraction_clicks* of 960 becomes 960 + 240 and the result is the start of 2025&#x2011;03&#x2011;01: 2025&#xA0;×&#xA0;350&#x202F;640 + 58&#xA0;×&#xA0;960 + 1200.|
 
 ### Mapping a `datey` to a date and day-fraction
 
 A `datey` is mapped from *clicks* to *year*, *month*, *day* and *day_fraction* as follows:
 
-1. If *clicks* &lt; 1000&#xA0;×&#xA0;534&#x202F;360 or *clicks* ≥ 3000&#xA0;×&#xA0;534&#x202F;360 then the `datey` is invalid and therefore the result is also invalid.
+1. If *clicks* &lt; 1000&#xA0;×&#xA0;350&#x202F;640 or *clicks* &gt; 3000&#xA0;×&#xA0;350&#x202F;640 then the `datey` is invalid and therefore the result is also invalid.
 
-1. *year* is *clicks* div  534&#x202F;360, where div means `integer` division rounded down to the nearest integer.
+1. *year* is *clicks* div  350&#x202F;640, where div means `integer` division rounded down to the nearest integer.
 
-1. Define *clicks_remaining* as *clicks* − *year* × 534&#x202F;360.
+1. Define *clicks_remaining* as *clicks* − *year* × 350&#x202F;640.
 
-1. Define *clicks_per_day* as 1460 if *year* is a leap year and 1464 otherwise.
+1. Determine *grid_day*, *day_fraction_clicks* and *clicks_in_day* as follows:
 
-1. Define the *day_in_year* as *clicks_remaining* div *clicks_per_day*, where div means `integer` division rounded down to the nearest integer.
+    - If *clicks_remaining* &lt; 56&#x202F;640 then *grid_day* is *clicks_remaining* div 960, *day_fraction_clicks* is *clicks_remaining* − *grid_day* × 960 and *clicks_in_day* is 960.
+    - Otherwise, if *clicks_remaining* &lt; 56&#x202F;880 then *grid_day* is 59, *day_fraction_clicks* is *clicks_remaining* − 56&#x202F;640 and *clicks_in_day* is 240.
+    - Otherwise *grid_day* is 60 + (*clicks_remaining* − 56&#x202F;880) div 960, *day_fraction_clicks* is *clicks_remaining* − 56&#x202F;880 − (*grid_day* − 60) × 960 and *clicks_in_day* is 960.
 
-1. Use *day_in_year* to determine *month* and *day*.
+1. Use *grid_day* to determine *month* and *day*, using leap year month lengths whatever *year* is. In a non-leap year, a *grid_day* of 59 gives 29&#xA0;February even though that year has no such calendar day.
 
-1. Define *day_fraction_clicks* as *clicks_remaining* − *day_in_year* × *clicks_per_day*.
-
-1. *day_fraction* is *day_fraction_clicks* / *clicks_per_day* using `double` division.
+1. *day_fraction* is *day_fraction_clicks* / *clicks_in_day* using `double` division.
 
 
 ## Arithmetic and comparative operations
@@ -219,7 +243,7 @@ It is *not* required or expected that the above operations will be checked for `
 For convenience, binary operations are also defined when one of the operands is a `datey` or `duration` and the other is numeric. The first step is to convert the `datey` or `duration` operand to years as follows:
 
 1. If the `datey` or `durationy` is invalid then the result is not a number (NaN).
-1. Otherwise the result is clicks converted to `double` and then divided by 534&#x202F;360.
+1. Otherwise the result is clicks converted to `double` and then divided by 350&#x202F;640.
 
 If required the numeric operand should be converted to `double`. If this entails a loss in precision then this is an error.
 
@@ -253,8 +277,11 @@ For text *outputs*:
 For text *inputs*:
 
 - Blank fractions should be treated as zero.
+- 29&#xA0;February should be accepted in every year, including non-leap years, so that the text output of every valid `datey` maps back to the same `datey`[^text-leap-day]. For example, '2025-02-29.5' is the middle of the 29&#xA0;February slot of 2025.
 - Arbitrarily long inputs e.g. more than 100 UTF-8 bytes should be rejected.
 - Subject to this overall limit, the fractional part can contain an arbitrary number of digits.
+
+[^text-leap-day]: This is the one place where text input is more permissive than the mapping from *year*, *month*, *day* and *day_fraction*. In the R package it applies only when the day fraction comes from the text itself, not from a separate `day_fraction` argument.
 
 ### `durationy` text format
 
@@ -278,6 +305,12 @@ For text *outputs*:
 For text *inputs*:
 
 - All plus or minus signs included above are parsed (including for zero durations).
+- The limit of 2000&#xA0;years applies to the duration as written, i.e. before it is rounded to clicks. For example, '2000.000001&#xA0;yr' is invalid even though the fraction is less than half a click.
 - The unit is user-specifiable. If non-blank then the unit text must be present and preceded by a space. (The default unit text is 'yr'.)
 - Arbitrarily long inputs e.g. more than 100 UTF-8 bytes should be rejected.
 - Subject to this overall limit, the fractional part can contain an arbitrary number of digits.
+
+## Versioning
+
+This is version 2 of the **datey** specification. It uses a date mapping that is incompatible with version 1.
+

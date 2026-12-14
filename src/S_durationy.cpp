@@ -91,7 +91,7 @@ cpp11::r_string durationyToRString(
   // Max char count =
   // + 3 <- for sign, noting that true minus sign (U+2212) is 3 UTF-8 chars 0xE2 0x88 0x92
   // + 4 <- "YYYY"
-  // + 7 <- ".FFFFFF" 1 / 534360 = 0.0000019 so we need 6 decimal digits
+  // + 7 <- ".FFFFFF" 1 / 350640 = 0.0000029 so we need 6 decimal digits
   // + 21 <- " " + "UUUUUUUUUUUUUUUUUUUU" -- we limit unit text to 20 UTF-8 chars
   // + 1 <- '\0'
   // = 36
@@ -144,7 +144,7 @@ cpp11::r_string durationyToRString(
   {
     *p++ = '.';
 
-    // Explicit rounding to nearest 1 / 534360 = 0.000002
+    // Explicit rounding to nearest 1 / 350640 = 0.000003
     // means we can be relatively relaxed here
     const double Multiplier = 1000000.0 / (double)ClicksPerYear;
     int f_times_1000000 = (int)roundBankers(fractional_part * Multiplier);
@@ -235,7 +235,7 @@ int durationyFromRString(cpp11::r_string rString, bool strict, bool blankIsNA, s
       int years = readN(p, n);
       p += n;
       // Need to check here to avoid integer overflow because
-      // 9999 * 534360 > 2^31 - 1
+      // 9999 * 350640 > 2^31 - 1
       if (years <= ValidDurationMaxYears)
       {
         clicks = years * ClicksPerYear;
@@ -275,11 +275,16 @@ int durationyFromRString(cpp11::r_string rString, bool strict, bool blankIsNA, s
         }
 
         yearFraction /= 10.0;
-        clicks += (int)roundBankers(yearFraction * ClicksPerYear);
-        if (clicks > ValidDurationMaxClicks)
+        // The limit applies before rounding, so 2000 years plus any
+        // fraction is invalid even if that fraction rounds to no clicks.
+        if (clicks == ValidDurationMaxClicks && yearFraction > 0.0)
         {
           clicks = NA_INTEGER;
           failReason = "Cannot be more than 2000 years.";
+        }
+        else
+        {
+          clicks += (int)roundBankers(yearFraction * ClicksPerYear);
         }
         p += n;
       }

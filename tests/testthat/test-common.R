@@ -8,8 +8,8 @@
 test_that("`c()` on `datey`", {
 
   na_1 <- NA_datey_
-  na_2 <- datey(0999, 12, 31, 1459/1460, strict = FALSE)
-  na_3 <- datey(3000, 01, 01, 1/1464, strict = FALSE)
+  na_2 <- datey(0999, 12, 31, 959/960, strict = FALSE)
+  na_3 <- datey(3000, 01, 01, 1/960, strict = FALSE)
 
   d_1 <- datey(1000, 01, 01, 0.00)
   d_2 <- datey(2020, 05, 23, 0.4567)

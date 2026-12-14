@@ -1,22 +1,27 @@
-# CRAN submission comments - datey 0.1.3
+# CRAN submission comments - datey 0.2.0
 
 ## Summary
 
-This release adds three functions for anniversary-based calculations
-(`start_anniversary_day()`, `is_start_anniversary_day()` and
-`start_anniversary_day_to_ymd()`).
+This release changes the annual grid on which dates are represented.
 
-The maintainer's email address has been updated.
+Previously each day was 1/365 or 1/366 of its calendar year. Now every year
+has the same layout: each day is the same length except 29 February, which is
+a quarter of the length of the other days. This means that adding a whole
+number of years to a date always gives the same month and day in another year,
+which is what users of the package need for ages, anniversaries and
+comparisons of periods between years.
 
-Existing behaviour is unchanged.
+This is a deliberate breaking change:
 
-## Maintainer email
+- Numerical results differ from 0.1.3, typically by a fraction of a day.
+- Stored `datey` and `durationy` values from earlier versions are not
+  compatible with this version.
 
-The maintainer's email address has changed
-- from: Tim Gordon <tim.gordon@btinternet.com>
-- to: Tim Gordon <tim@timgord.com>
+No exported function has been added or removed and no function signature has
+changed. The changes are described in `NEWS.md` and in the package vignettes.
 
-I can confirm the change from the old address.
+An earlier submission numbered 0.2.0 was withdrawn before publication. This
+submission replaces it and is unrelated to its contents.
 
 ## Test environments
 
@@ -31,9 +36,7 @@ I can confirm the change from the old address.
 
 ## R CMD check results
 
-0 errors | 0 warnings | 1 note
-
-* New maintainer -- the maintainer email address has changed (per the above)
+0 errors | 0 warnings | 0 notes
 
 ## Reverse dependencies
 

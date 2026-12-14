@@ -50,8 +50,8 @@ test_that("`durationy.double()`", {
   expect_identical(durationy(0), durationy("0 yr"))
   expect_identical(durationy(1), durationy("+1 yr"))
   expect_identical(durationy(-1), durationy("-1 yr"))
-  expect_identical(durationy(2000 - 1 / (4*365*366)), durationy("+1999.999998 yr"))
-  expect_identical(durationy(-(2000 - 1 / (4*365*366))), durationy("-1999.999998 yr"))
+  expect_identical(durationy(2000 - 1 / 350640), durationy("+1999.999997 yr"))
+  expect_identical(durationy(-(2000 - 1 / 350640)), durationy("-1999.999997 yr"))
   expect_identical(durationy(2000), durationy("+2000 yr"))
   expect_identical(durationy(-2000), durationy("-2000 yr"))
   expect_identical(durationy(2000.0000001, strict = FALSE), datey::NA_durationy_)
@@ -59,10 +59,33 @@ test_that("`durationy.double()`", {
 })
 test_that("`durationy.double()` in clicks", {
 
-  expect_identical(unclass(durationy(0.5 / 534360)), 0L)
-  expect_identical(unclass(durationy(1.5 / 534360)), 2L)
-  expect_identical(unclass(durationy(-0.5 / 534360)), 0L)
-  expect_identical(unclass(durationy(-1.5 / 534360)), -2L)
+  expect_identical(unclass(durationy(0.5 / 350640)), 0L)
+  expect_identical(unclass(durationy(1.5 / 350640)), 2L)
+  expect_identical(unclass(durationy(-0.5 / 350640)), 0L)
+  expect_identical(unclass(durationy(-1.5 / 350640)), -2L)
+
+  expect_identical(unclass(durationy(1)), 350640L)
+  expect_identical(unclass(durationy(2000)), 701280000L)
+  expect_identical(unclass(durationy(-2000)), -701280000L)
+})
+test_that("`durationy()` of 1/360 of a year has an exact midpoint", {
+
+  # 350640 / 360 = 974 clicks and 350640 / 720 = 487 clicks
+  expect_identical(unclass(durationy(1 / 360)), 974L)
+  expect_identical(unclass(durationy(1 / 720)), 487L)
+  expect_identical(durationy(1 / 720) + durationy(1 / 720), durationy(1 / 360))
+
+  start <- start_day(2001, 1, 1)
+  end <- start + durationy(1 / 360)
+  mid <- start + durationy(1 / 720)
+  expect_identical(mid - start, end - mid)
+  expect_identical(durationy(start %to% end), durationy(1 / 360))
+})
+test_that("`durationy(1)` is exactly one calendar year", {
+  for (year in c(1900, 1999, 2000, 2001, 2023, 2024, 2100)) {
+    expect_identical(end_day(year, 12, 31) - start_day(year, 1, 1), durationy(1))
+    expect_identical(start_day(year, 1, 1) + durationy(1), start_day(year + 1, 1, 1))
+  }
 })
 
 # durationy.datey_interval <- function(x, strict = TRUE, ...) ==================================================
@@ -107,8 +130,8 @@ test_that("`durationy.character()`", {
   testX(1, "1")
   testX(-1, "-1")
   testX(0.25, "0.25")
-  testX(-1/ (4*365*366), "-0.000002")
-  testX(-1999.99999813, "-1999.999998")
+  testX(-1 / 350640, "-0.000003")
+  testX(-1999.99999714, "-1999.999997")
 })
 test_that("`durationy.character()` handles blanks as specified", {
 
@@ -134,11 +157,21 @@ test_that("`durationy.character()` handles invalids as specified", {
 
   testInvalid("abc")
 
+  # The limit applies before rounding: 0.000001 of a year is 0.35 of a click
+  # and so would round to nothing, but it is still more than 2000 years
   expect_identical(durationy("+2000.000000 yr"), durationy(+2000))
   testInvalid("+2000.000001 yr")
+  testInvalid("+2000.000002 yr")
+  testInvalid("+2000.0000000001 yr")
 
   expect_identical(durationy("-2000.000000 yr"), durationy(-2000))
   testInvalid("-2000.000001 yr")
+  testInvalid("-2000.000002 yr")
+  testInvalid("-2000.0000000001 yr")
+
+  # Just inside the limit rounds to the limit and is valid
+  expect_identical(durationy("+1999.999999 yr"), durationy(+2000))
+  expect_identical(durationy("-1999.999999 yr"), durationy(-2000))
 })
 
 
@@ -224,10 +257,10 @@ test_that("`c()` on `durationy`", {
 test_that("`format.durationy()`", {
 
   d_0 <- durationy(0)
-  d_eps <- durationy(1/(4*365*366))
+  d_eps <- durationy(1 / 350640)
   d_pos <- durationy(1.75)
   d_neg <- durationy(-123.1)
-  d_subnegmax <- durationy(-(2000 - 1/(4*365*366)))
+  d_subnegmax <- durationy(-(2000 - 1 / 350640))
   d_posmax <- durationy(2000)
 
   expect_identical(format(NA_durationy_), NA_character_)
@@ -235,24 +268,24 @@ test_that("`format.durationy()`", {
   # True minus is U+2212
 
   expect_identical(format(d_0), "0 yr")
-  expect_identical(format(d_eps), "0.000002 yr")
+  expect_identical(format(d_eps), "0.000003 yr")
   expect_identical(format(d_pos), "1.75 yr")
   expect_identical(format(d_neg), "\u2212123.1 yr")
-  expect_identical(format(d_subnegmax), "\u22121999.999998 yr")
+  expect_identical(format(d_subnegmax), "\u22121999.999997 yr")
   expect_identical(format(d_posmax), "2000 yr")
 
   expect_identical(format(d_0, include_plus = TRUE), "0 yr")
-  expect_identical(format(d_eps, include_plus = TRUE), "+0.000002 yr")
+  expect_identical(format(d_eps, include_plus = TRUE), "+0.000003 yr")
   expect_identical(format(d_pos, include_plus = TRUE), "+1.75 yr")
 
   expect_identical(format(d_neg, use_true_minus = FALSE), "-123.1 yr")
-  expect_identical(format(d_subnegmax, use_true_minus = FALSE), "-1999.999998 yr")
+  expect_identical(format(d_subnegmax, use_true_minus = FALSE), "-1999.999997 yr")
 
   expect_identical(format(d_0, year_unit = ""), "0")
-  expect_identical(format(d_eps, year_unit = "A"), "0.000002 A")
+  expect_identical(format(d_eps, year_unit = "A"), "0.000003 A")
   expect_identical(format(d_pos, year_unit = ""), "1.75")
   expect_identical(format(d_neg, year_unit = "ABC"), "\u2212123.1 ABC")
-  expect_identical(format(d_subnegmax, year_unit = ""), "\u22121999.999998")
+  expect_identical(format(d_subnegmax, year_unit = ""), "\u22121999.999997")
   expect_identical(format(d_posmax, year_unit = "ABCDEFGHIJABCDEFGHIJ"), "2000 ABCDEFGHIJABCDEFGHIJ")
 })
 

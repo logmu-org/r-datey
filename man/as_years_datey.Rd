@@ -23,9 +23,10 @@ Converts a \code{datey} to calendar years,
 including a fractional part that represents the
 proportion of the calendar year that has elapsed.
 
-For example, the middle of 2000-10-01 is precisely three-quarters through
-the (leap) year 2000 and so \code{as.double(mid_day(2000,10,1))} results in
-\code{2000.75}.
+Every year is 365.25 days on the annual grid, with 29 February taking
+a quarter of a day. For example, the start of 2000-07-02 is 182.25 days into
+the year and so \code{as.double(start_day(2000,7,2))} results in
+\code{2000 + 182.25 / 365.25}.
 
 \code{as.numeric()} is the same as \code{as.double()}.
 
@@ -36,7 +37,7 @@ It is also the case that if \code{x} is a \code{datey} then
 }
 \examples{
 t <- datey(2000.75)
-t                   # 2000-10-01.5
+t                   # 2000-10-01.6875
 as.double(t)        # 2000.75
 as.numeric(t)       # 2000.75
 as.integer(t)       # 2000

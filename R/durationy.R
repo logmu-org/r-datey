@@ -20,7 +20,7 @@ NA_durationy_ <- durationy_from_clicks(NA_integer_)
 #' @export
 is.na.durationy <- function(x) {
   #clicks <- unclass(x)
-  #is.na(clicks) | abs(clicks) > 1068720000L
+  #is.na(clicks) | abs(clicks) > 701280000L
   cpp_durationyIsNA(x)
 }
 # `@name is_NA` is defined in datey.R
@@ -155,7 +155,7 @@ durationy.integer <- function(x, strict = TRUE, ...) {
   in_range <- x >= -2000L & x <= 2000L
   if (strict && !all(in_range, na.rm = TRUE)) stop("Years cannot be more than 2000.", call. = FALSE)
   x <- pmax(-2000L, pmin(2000L, x))
-  clicks <- ifelse(in_range, x * 534360L, NA_integer_)
+  clicks <- ifelse(in_range, x * 350640L, NA_integer_)
   durationy_from_clicks(clicks)
 }
 #' @rdname durationy
@@ -165,7 +165,7 @@ durationy.double <- function(x, strict = TRUE, ...) {
   in_range <- x >= -2000 & x <= 2000
   if (strict && !all(in_range, na.rm = TRUE)) stop("Years cannot be more than 2000.", call. = FALSE)
   #x <- pmax(-2000, pmin(2000, x))
-  clicks <- ifelse(in_range, round(x * 534360), NA_real_)
+  clicks <- ifelse(in_range, round(x * 350640), NA_real_)
   durationy_from_clicks(clicks)
 }
 #' @rdname durationy
@@ -216,7 +216,7 @@ NULL
 #' @export
 as.double.durationy <- function(x, ...) {
   clicks <- convert_durationy_to_valid_clicks(x)
-  clicks / 534360
+  clicks / 350640
 }
 #' @rdname as_years_durationy
 #' @export
@@ -226,8 +226,8 @@ as.integer.durationy <- function(x, ...) {
   # which is would be perfect in other circumstances but is unfortunately
   # inconsistent with floating point. So we use floating point
   # division and then the rounding conversion to integer.
-  #clicks %/% 534360L
-  as.integer(clicks / 534360)
+  #clicks %/% 350640L
+  as.integer(clicks / 350640)
 }
 
 #' Format or print a `durationy`

@@ -22,22 +22,24 @@ A vector of \code{logical}. Elements of the \code{datey} vector that are
 
 \code{is_mid_day()} checks whether \code{x} is the middle of a day.
 
-These properties are \emph{not} necessarily preserved when a duration of
-\emph{n} years is added or subtracted. If that's critical (e.g. for
-dataset anniversaries) then use \link[=anniversary_days]{anniversary days}.
+These properties are preserved when a duration of \emph{n} years is added
+or subtracted because the annual grid has the same layout in every year.
+
+29 February is on the grid in every year (see \link{datey}) and so its start
+and middle are also recognised in years that are not leap years.
 }
 \examples{
 # Create (NA, 0 days, 1/4 day, 1/2 day):
-t <- datey(c(NA_real_, 2000, 2000 + 0.25/366, 2000 + 0.5/366))
+t <- datey(c(NA_real_, 2000, 2000 + 0.25/365.25, 2000 + 0.5/365.25))
 t # <NA>  2000-01-01.0  2000-01-01.25 2000-01-01.5
 
 is_start_day(t) # NA  TRUE FALSE FALSE
 is_mid_day(t)   # NA FALSE FALSE  TRUE
 
-# Properties are not necessarily preserved between years:
+# Properties are preserved between years:
 t <- start_day(2000,7,1) # Leap year
 is_start_day(t) # TRUE
-is_start_day(t + durationy(1)) # FALSE
+is_start_day(t + durationy(1)) # TRUE
 }
 \seealso{
 \link{datey}, \link{anniversary_days}

@@ -31,7 +31,7 @@ or all \code{datey_interval}s.
 
 If the first element in \code{c(...)} is not a \code{datey}, \code{durationy} or
 \code{datey_interval} then this method will not be called. For instance,
-\code{c(NA, datey("2000-01-01.0"))} results in \code{c(NA_integer_, 1068720000L)}.
+\code{c(NA, datey("2000-01-01.0"))} results in \code{c(NA_integer_, 701280000L)}.
 }
 \examples{
   c(datey(2000:2019), datey("2020-01-01.0"))

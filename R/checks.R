@@ -32,12 +32,12 @@ as_double_for_cpp <- function(x) {
 
 convert_datey_to_valid_clicks <- function(x) {
   clicks <- unclass(x)
-  clicks <- ifelse(clicks >= 534360000L & clicks <= 1603080000L, clicks, NA_integer_)
+  clicks <- ifelse(clicks >= 350640000L & clicks <= 1051920000L, clicks, NA_integer_)
 }
 
 convert_durationy_to_valid_clicks <- function(x) {
   clicks <- unclass(x)
-  clicks <- ifelse(clicks >= -1068720000L & clicks <= 1068720000L, clicks, NA_integer_)
+  clicks <- ifelse(clicks >= -701280000L & clicks <= 701280000L, clicks, NA_integer_)
 }
 
 ensure_is_scalar <- function(x) {

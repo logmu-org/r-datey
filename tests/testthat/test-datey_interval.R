@@ -143,11 +143,11 @@ test_that("`datey_interval` is_collapsed / is_proper", {
 
 # interval_includes / %includes% ==================================================
 test_that("interval_includes / %includes%", {
-  pre <- datey(1999, 12, 31, 1 - 1/1464)
+  pre <- datey(1999, 12, 31, 1 - 1/960)
   start <- datey(2000)
   mid <- datey(2001)
   end <- datey(2002)
-  post <- datey(2002, 1, 1, 1/1464)
+  post <- datey(2002, 1, 1, 1/960)
 
   interval <- start %to% end
 

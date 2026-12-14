@@ -25,12 +25,43 @@ test_that("`is_datey()`", {
 # datey <- function(year, month, day, day_fraction, strict = TRUE) ==================================================
 test_that("`datey()` clicks", {
 
-  expect_identical(unclass(datey(0999, 12, 31, 1.00)), 534360000L)
-  expect_identical(unclass(datey(1000, 01, 01, 0.00)), 534360000L)
-  expect_identical(unclass(datey(2000, 01, 01, 0.00)), 1068720000L)
-  expect_identical(unclass(datey(2000, 01, 01, 0.50)), 1068720730L)
-  expect_identical(unclass(datey(2021, 03, 15, 1.00)), 1080049896L)
-  expect_identical(unclass(datey(2021, 03, 16, 0.00)), 1080049896L)
+  # There are 350640 clicks per year, 960 clicks per ordinary day and 240
+  # clicks in 29 Feb. 1 Mar starts 59 * 960 + 240 = 56880 clicks into a year.
+
+  expect_identical(unclass(datey(0999, 12, 31, 1.00)), 350640000L)
+  expect_identical(unclass(datey(1000, 01, 01, 0.00)), 350640000L)
+  expect_identical(unclass(datey(2000, 01, 01, 0.00)), 701280000L)
+  expect_identical(unclass(datey(2000, 01, 01, 0.50)), 701280480L)
+  # 2021 * 350640 + 56880 + 15 * 960
+  expect_identical(unclass(datey(2021, 03, 15, 1.00)), 708714720L)
+  expect_identical(unclass(datey(2021, 03, 16, 0.00)), 708714720L)
+})
+test_that("`datey()` clicks are the same within leap and non-leap years", {
+
+  testX <- function(month, day, day_fraction, clicks_into_year) {
+    for (year in c(1900L, 2000L, 2023L, 2024L)) {
+      expect_identical(
+        unclass(datey(year, month, day, day_fraction)) - year * 350640L,
+        clicks_into_year
+      )
+    }
+  }
+
+  testX(01, 01, 0.00, 0L)
+  testX(01, 31, 0.50, 30L * 960L + 480L)
+  testX(02, 01, 0.00, 31L * 960L)
+  testX(02, 28, 0.00, 58L * 960L)
+  testX(02, 28, 0.25, 58L * 960L + 240L)
+  testX(03, 01, 0.00, 56880L)
+  testX(03, 01, 0.75, 56880L + 720L)
+  testX(07, 01, 0.00, 56880L + 122L * 960L)
+  testX(12, 31, 0.00, 350640L - 960L)
+  testX(12, 31, 1.00, 350640L)
+
+  # 29 Feb starts at 59 * 960 = 56640 in a leap year
+  expect_identical(unclass(datey(2024, 02, 29, 0.00)) - 2024L * 350640L, 56640L)
+  expect_identical(unclass(datey(2024, 02, 29, 0.50)) - 2024L * 350640L, 56760L)
+  expect_identical(unclass(datey(2024, 02, 29, 1.00)) - 2024L * 350640L, 56880L)
 })
 # datey <- function(year, month, day, day_fraction, strict = TRUE) ==================================================
 test_that("`datey()` with vector and scalar `day_fraction`s", {
@@ -134,7 +165,8 @@ test_that("`datey()` cyclically and for integer/double combos", {
   expect_error(datey(y2, m1, d1, f3))
 })
 test_that("`datey` is illegal but not error for 2999-12-31 plus `day_fraction = 1`", {
-  expect_identical(unclass(datey(2999, 12, 31, 1)), 3000L * 534360L)
+  expect_identical(unclass(datey(2999, 12, 31, 1)), 3000L * 350640L)
+  expect_identical(unclass(datey(2999, 12, 31, 1)), 1051920000L)
 })
 test_that("`datey` errors in invalid inputs when `strict = TRUE`", {
   expect_error(datey(999, 12, 31, 0.999998))
@@ -180,16 +212,18 @@ test_that("`datey` round-trips from ymdf and back", {
   }
 
   # There are
-  # - 1464 clicks per day in a normal year
-  # - 1460 clicks per day in a *leap* year
+  # - 960 clicks in every day other than 29 Feb
+  # - 240 clicks in 29 Feb
 
   testX(1800L, 1L, 1L, 0L) # LLLL
   testX(1857L, 1L, 31L, 0.25) # LLLD
-  testX(1899, 2, 1, 123 / 1464)
-  testX(1904, 2, 29, 123 / 1460)
-  testX(2000, 2, 29, 567 / 1460)
-  testX(2004, 2, 29, 1231 / 1460)
-  testX(1901, 3, 1, 1231 / 1464)
+  testX(1899, 2, 1, 123 / 960)
+  testX(1900, 2, 28, 959 / 960)
+  testX(1904, 2, 28, 959 / 960)
+  testX(1904, 2, 29, 123 / 240)
+  testX(2000, 2, 29, 67 / 240)
+  testX(2004, 2, 29, 239 / 240)
+  testX(1901, 3, 1, 731 / 960)
   testX(1932L, 3L, 31, 0L) # LLDL
   testX(1945L, 4L, 1, 0) # LLDD
   testX(1976L, 4, 30L, 0L) # LDLL
@@ -250,21 +284,37 @@ test_that("`datey.integer()`", {
 # datey.double <- function(x, day_fraction = NULL, strict = TRUE, ...) ==================================================
 test_that("`datey.double()`", {
 
-  d_1999_01_15_0.25 <- 1999 + ((15.25 - 1) * 1464) / 534360 # Normal year
-  d_2000_01_15_0.25 <- 2000 + ((15.25 - 1) * 1460) / 534360 # Leap year
-  d_2108_02_29_0.25 <- 2108 + ((31 + 29.25 - 1) * 1460) / 534360 # Leap year
-  d_2109_02_28_0.25 <- 2109 + ((31 + 28.25 - 1) * 1464) / 534360 # Normal year
+  d_1999_01_15_0.25 <- 1999 + ((15.25 - 1) * 960) / 350640 # Normal year
+  d_2000_01_15_0.25 <- 2000 + ((15.25 - 1) * 960) / 350640 # Leap year
+  d_2108_02_29_0.25 <- 2108 + (59 * 960 + 0.25 * 240) / 350640 # Leap year
+  d_2109_02_28_0.25 <- 2109 + ((31 + 28.25 - 1) * 960) / 350640 # Normal year
+  d_2109_03_01_0.25 <- 2109 + (59 * 960 + 240 + 0.25 * 960) / 350640 # Normal year
 
   expect_identical(datey(1000), datey(0999, 12, 31, 1.0))
   expect_identical(datey(d_1999_01_15_0.25), datey(1999, 01, 15, 0.25))
   expect_identical(datey(d_2000_01_15_0.25), datey(2000, 01, 15, 0.25))
   expect_identical(datey(d_2108_02_29_0.25), datey(2108, 02, 29, 0.25))
   expect_identical(datey(d_2109_02_28_0.25), datey(2109, 02, 28, 0.25))
+  expect_identical(datey(d_2109_03_01_0.25), datey(2109, 03, 01, 0.25))
 
   expect_identical(datey(3000), datey(3000, 01, 01, 0.0))
 
-  expect_identical(datey(1000 - 1/534360, strict = FALSE), datey::NA_datey_)
-  expect_identical(datey(3000 + 1/534360, strict = FALSE), datey::NA_datey_)
+  expect_identical(datey(1000 - 1/350640, strict = FALSE), datey::NA_datey_)
+  expect_identical(datey(3000 + 1/350640, strict = FALSE), datey::NA_datey_)
+})
+test_that("`datey.double()` maps a year fraction to the same day in every year", {
+
+  # Half a year is 175320 clicks = 56880 + 123 * 960 + 360,
+  # i.e. 123 days after 1 Mar (2 Jul) plus 360 / 960 = 0.375 of a day
+  for (year in c(1900, 1999, 2000, 2001, 2024)) {
+    expect_identical(unclass(datey(year + 0.5)) - as.integer(year) * 350640L, 175320L)
+    expect_identical(datey(year + 0.5), datey(year, 07, 02, 0.375))
+    expect_identical(format(datey(year + 0.5)), paste0(year, "-07-02.375"))
+  }
+
+  # Year fractions are not calendar fractions
+  expect_equal(as.double(mid_day(2000, 10, 01)), 2000 + (56880 + 214 * 960 + 480) / 350640)
+  expect_false(as.double(mid_day(2000, 10, 01)) == 2000.75)
 })
 
 # datey.Date <- function(x, day_fraction = NULL, strict = TRUE, ...) ==================================================
@@ -335,6 +385,26 @@ test_that("`datey.POSIXct()`", {
   expect_identical(datey(as.POSIXct("0999-12-31"), day_fraction = 1.00, strict = FALSE), datey::NA_datey_)
   expect_identical(datey(as.POSIXct("3000-01-01"), day_fraction = 0.0007, strict = FALSE), datey::NA_datey_)
 })
+test_that("`datey.POSIXct()` uses the time of day as the day fraction", {
+
+  expect_identical(datey(as.POSIXct("2021-09-16 12:00")), datey(2021, 09, 16, 0.50))
+  expect_identical(datey(as.POSIXct("2021-09-16 06:00")), datey(2021, 09, 16, 0.25))
+  expect_identical(datey(as.POSIXct("2021-09-16 18:00")), datey(2021, 09, 16, 0.75))
+  expect_identical(datey(as.POSIXct("2024-02-29 12:00")), mid_day(2024, 02, 29))
+  expect_identical(datey(as.POSIXct("2023-02-28 12:00")), mid_day(2023, 02, 28))
+
+  # 1 minute is 960 / 1440 = 2 / 3 click so 1 minute after midnight rounds
+  # to 1 click
+  expect_identical(
+    unclass(datey(as.POSIXct("2021-09-16 00:01"))),
+    unclass(start_day(2021, 09, 16)) + 1L
+  )
+
+  # One second before midnight rounds to the end of the day, which on 28 Feb
+  # is the start of 1 Mar in a non-leap year and of 29 Feb in a leap year
+  expect_identical(datey(as.POSIXct("2023-02-28 23:59:59")), start_day(2023, 03, 01))
+  expect_identical(datey(as.POSIXct("2024-02-28 23:59:59")), start_day(2024, 02, 29))
+})
 
 # datey.POSIXlt <- function(x, day_fraction = NULL, strict = TRUE, ...) ==================================================
 test_that("`datey.POSIXlt()`", {
@@ -371,33 +441,63 @@ test_that("`datey.character()`", {
   testX(datey(1999), "1999-01-01")
   testX(datey(1999), "1999-01-01.000")
 
-  # 1 day in a non-leap year is 534360 / 365 = 1464 clicks
-  # 1 click / 1 day = 1 / 1464 = 0.0006830601
-  testX(datey(1999 + 1 / 534360), "1999-01-01.0007")
-  testX(datey(1999 + 1 / 534360), "1999-01-01.0006830601")
+  # 1 day is 960 clicks in every year
+  # 1 click / 1 day = 1 / 960 = 0.0010416667
+  testX(datey(1999 + 1 / 350640), "1999-01-01.001")
+  testX(datey(1999 + 1 / 350640), "1999-01-01.0010416667")
+  testX(datey(2000 + 1 / 350640), "2000-01-01.001")
+  testX(datey(2000 + 1 / 350640), "2000-01-01.0010416667")
 
-  # 1 July is 181 days
-  # 777 clicks / 1 day = 777 / 1464 = 0.530737705
-  testX(datey(1999 + (1464 * 181 + 777) / 534360), "1999-07-01.5307")
-  testX(datey(1999 + (1464 * 181 + 777) / 534360), "1999-07-01.530737705")
+  # 1 July is 59 * 960 + 240 + 122 * 960 = 174000 clicks into every year
+  # 777 clicks / 1 day = 777 / 960 = 0.809375
+  testX(datey(1999 + (174000 + 777) / 350640), "1999-07-01.8094")
+  testX(datey(1999 + (174000 + 777) / 350640), "1999-07-01.809375")
+  testX(datey(2000 + (174000 + 777) / 350640), "2000-07-01.8094")
+  testX(datey(2000 + (174000 + 777) / 350640), "2000-07-01.809375")
 
-  # (1 day less 1 click) / 1 day = 1463 / 1464 = 0.99931694
-  testX(datey(1999 + (1464 * 364 + 1463) / 534360), "1999-12-31.9993")
-  testX(datey(1999 + (1464 * 364 + 1463) / 534360), "1999-12-31.99931694")
+  # (1 day less 1 click) / 1 day = 959 / 960 = 0.9989583
+  testX(datey(1999 + (350640 - 1) / 350640), "1999-12-31.999")
+  testX(datey(1999 + (350640 - 1) / 350640), "1999-12-31.9989583")
+  testX(datey(2000 + (350640 - 1) / 350640), "2000-12-31.999")
+  testX(datey(2000 + (350640 - 1) / 350640), "2000-12-31.9989583")
 
-  # 1 day in a leap year is 534360 / 366 = 1460 clicks
-  # 1 click / 1 day = 1 / 1460 = 0.0006849315
-  testX(datey(2000 + 1 / 534360), "2000-01-01.0007")
-  testX(datey(2000 + 1 / 534360), "2000-01-01.0006849315")
+  # 29 Feb is 240 clicks starting 59 * 960 = 56640 clicks into the year
+  # 1 click / 29 Feb = 1 / 240 = 0.0041666667
+  testX(datey(2000 + (56640 + 1) / 350640), "2000-02-29.0042")
+  testX(datey(2000 + (56640 + 1) / 350640), "2000-02-29.0041666667")
+  testX(datey(2000 + (56640 + 60) / 350640), "2000-02-29.25")
+})
+test_that("`datey.character()` accepts 29 Feb in any year without a `day_fraction`", {
 
-  # 1 July is 182 days
-  # 777 clicks / 1 day = 777 / 1460 = 0.53219178
-  testX(datey(2000 + (1460 * 182 + 777) / 534360), "2000-07-01.5322")
-  testX(datey(2000 + (1460 * 182 + 777) / 534360), "2000-07-01.53219178")
+  feb_29_2025 <- start_day(2024, 02, 29) + durationy(1)
 
-  # (1 day less 1 click) / 1 day = 1459 / 1460 = 0.99931506
-  testX(datey(2000 + (1460 * 365 + 1459) / 534360), "2000-12-31.9993")
-  testX(datey(2000 + (1460 * 365 + 1459) / 534360), "2000-12-31.99931506")
+  expect_identical(unclass(feb_29_2025), 2025L * 350640L + 56640L)
+  expect_identical(datey("2025-02-29"), feb_29_2025)
+  expect_identical(datey("2025-02-29.0"), feb_29_2025)
+  expect_identical(datey("2025-02-29.5"), feb_29_2025 + durationy(120 / 350640))
+  expect_identical(datey("2025-02-29.25"), feb_29_2025 + durationy(60 / 350640))
+  expect_identical(datey("1900-02-29.75"), datey(1900 + (56640 + 180) / 350640))
+
+  # A whole 29 Feb takes a non-leap year to 1 Mar
+  expect_identical(datey("2025-02-29.99999"), start_day(2025, 03, 01))
+
+  # Other days that do not exist are still invalid
+  expect_error(datey("2025-02-30"))
+  expect_error(datey("2024-02-30"))
+  expect_identical(datey("2025-02-30", strict = FALSE), NA_datey_)
+})
+test_that("`datey.character()` rejects 29 Feb in a non-leap year with a `day_fraction`", {
+
+  msg <- "`day` must be 1 to M, where M is the number of days in the month."
+
+  expect_error(datey("2025-02-29", day_fraction = 0.5), msg, fixed = TRUE)
+  expect_error(start_day("2025-02-29"), msg, fixed = TRUE)
+  expect_error(mid_day("2025-02-29"), msg, fixed = TRUE)
+  expect_error(end_day("2025-02-29"), msg, fixed = TRUE)
+  expect_identical(datey("2025-02-29", day_fraction = 0.5, strict = FALSE), NA_datey_)
+  expect_identical(start_day("2025-02-29", strict = FALSE), NA_datey_)
+
+  expect_identical(start_day("2024-02-29"), start_day(2024, 02, 29))
 })
 test_that("`datey.character()` cyclically", {
 
@@ -493,7 +593,121 @@ test_that("`as_XXX_day()` and `is_XXX_day()`", {
 
   testX(1000, 01, 01)
   testX(2000, 07, 23)
+  testX(2024, 02, 28)
+  testX(2024, 02, 29)
+  testX(2024, 03, 01)
+  testX(2025, 02, 28)
+  testX(2025, 03, 01)
   testX(2999, 12, 30) # day = 31 will create an NA
+})
+test_that("`end_day()` of 28 Feb is the start of the next grid day", {
+
+  # Non-leap years: the end of 28 Feb is the start of 1 Mar
+  for (year in c(1900, 1999, 2001, 2023, 2025, 2100)) {
+    expect_identical(end_day(year, 02, 28), start_day(year, 03, 01))
+    expect_identical(datey(year, 02, 28, 1.00), start_day(year, 03, 01))
+    # 0.9999 of a day is 959.904 clicks, which rounds to the full 960 clicks
+    expect_identical(datey(year, 02, 28, 0.9999), start_day(year, 03, 01))
+    expect_identical(datey(year, 02, 28, 959 / 960), start_day(year, 03, 01) - durationy(241 / 350640))
+  }
+
+  # Leap years: the end of 28 Feb is the start of 29 Feb
+  for (year in c(1904, 2000, 2024)) {
+    expect_identical(end_day(year, 02, 28), start_day(year, 02, 29))
+    expect_identical(datey(year, 02, 28, 0.9999), start_day(year, 02, 29))
+    expect_identical(end_day(year, 02, 29), start_day(year, 03, 01))
+  }
+})
+test_that("28 Feb to 1 Mar spans 1200 clicks in every year", {
+  for (year in c(1000L, 1900L, 1999L, 2000L, 2001L, 2002L, 2003L, 2004L, 2100L, 2999L)) {
+    expect_identical(unclass(start_day(year, 03, 01)) - unclass(start_day(year, 02, 28)), 1200L)
+    expect_identical(start_day(year, 03, 01) - start_day(year, 02, 28), durationy(1200 / 350640))
+  }
+})
+test_that("calendar constructors reject 29 Feb in non-leap years", {
+
+  msg <- "`day` must be 1 to M, where M is the number of days in the month."
+
+  for (year in c(1900, 2001, 2023, 2025, 2100)) {
+    expect_error(start_day(year, 02, 29), msg, fixed = TRUE)
+    expect_error(mid_day(year, 02, 29), msg, fixed = TRUE)
+    expect_error(end_day(year, 02, 29), msg, fixed = TRUE)
+    expect_error(datey(year, 02, 29, 0.5), msg, fixed = TRUE)
+
+    expect_identical(start_day(year, 02, 29, strict = FALSE), NA_datey_)
+    expect_identical(datey(year, 02, 29, 0.5, strict = FALSE), NA_datey_)
+  }
+
+  for (year in c(1904, 2000, 2024)) {
+    expect_false(is.na(start_day(year, 02, 29)))
+    expect_false(is.na(datey(year, 02, 29, 0.5)))
+  }
+})
+test_that("29 Feb in a non-leap year is a valid `datey` reachable by arithmetic", {
+
+  feb_29_2024 <- start_day(2024, 02, 29)
+  clicks <- function(n) durationy(n / 350640)
+
+  # 2025, 2026, 2027, 2100 (a century), 2023 and 2001
+  for (n in c(1L, 2L, 3L, 76L, -1L, -23L)) {
+    year <- 2024L + n
+    start <- feb_29_2024 + durationy(n)
+    quarter <- start + clicks(60)
+    middle <- start + clicks(120)
+    last <- start + clicks(239)
+
+    expect_identical(unclass(start), year * 350640L + 56640L)
+
+    expect_identical(start$year, year)
+    expect_identical(start$month, 2L)
+    expect_identical(start$day, 29L)
+    expect_identical(start$day_fraction, 0)
+    ymdf <- to_ymdf(middle)
+    expect_identical(ymdf$year, year)
+    expect_identical(ymdf$month, 2L)
+    expect_identical(ymdf$day, 29L)
+    expect_identical(ymdf$day_fraction, 0.5)
+    expect_equal(quarter$day_fraction, 0.25)
+    expect_equal(last$day_fraction, 239 / 240)
+
+    expect_identical(format(start), paste0(year, "-02-29.0"))
+    expect_identical(format(quarter), paste0(year, "-02-29.25"))
+    expect_identical(format(middle), paste0(year, "-02-29.5"))
+    expect_identical(format(last), paste0(year, "-02-29.9958"))
+    expect_identical(format(middle, include_day_fraction = FALSE), paste0(year, "-02-29"))
+
+    # Text round trips
+    for (x in list(start, quarter, middle, last)) {
+      expect_identical(datey(as.character(x)), x)
+      expect_identical(datey(format(x)), x)
+    }
+
+    expect_identical(is_start_day(c(start, quarter, middle, last)), c(TRUE, FALSE, FALSE, FALSE))
+    expect_identical(is_mid_day(c(start, quarter, middle, last)), c(FALSE, FALSE, TRUE, FALSE))
+
+    # Either side of the 29 Feb slot
+    expect_identical(start - clicks(960), start_day(year, 02, 28))
+    expect_identical(start + clicks(240), start_day(year, 03, 01))
+    expect_identical(last + clicks(1), start_day(year, 03, 01))
+  }
+})
+test_that("`datey.datey()` replaces the day fraction within the grid day", {
+
+  feb_29_2025 <- start_day(2024, 02, 29) + durationy(1)
+  clicks <- function(n) durationy(n / 350640)
+  inside <- feb_29_2025 + clicks(60)
+
+  expect_identical(datey(inside, day_fraction = 0.00), feb_29_2025)
+  expect_identical(datey(inside, day_fraction = 0.50), feb_29_2025 + clicks(120))
+  expect_identical(datey(inside, day_fraction = 1.00), start_day(2025, 03, 01))
+  expect_identical(start_day(inside), feb_29_2025)
+  expect_identical(mid_day(inside), feb_29_2025 + clicks(120))
+  expect_identical(end_day(inside), start_day(2025, 03, 01))
+
+  # In a non-leap year the end of 28 Feb is the start of 1 Mar
+  expect_identical(datey(datey(2025, 02, 28, 0.25), day_fraction = 1.00), start_day(2025, 03, 01))
+  expect_identical(datey(datey(2024, 02, 28, 0.25), day_fraction = 1.00), start_day(2024, 02, 29))
+  expect_identical(datey(datey(2024, 02, 29, 0.25), day_fraction = 1.00), start_day(2024, 03, 01))
 })
 
 # as.double.datey <- function(x, ...) ==================================================
@@ -579,62 +793,51 @@ test_that("`format.datey()`", {
     expect_identical(format(x, include_day_fraction = FALSE), text_no_fraction)
   }
 
-  # Clicks in normal year = 1464 = 2^3 * 3 * 611
-  # Clicks in leap year = 1460 = 2^2 * 5 * 83
+  # Clicks in an ordinary day = 960 = 2^6 * 3 * 5
+  # Clicks in 29 Feb = 240 = 2^4 * 3 * 5
 
   # Min legal
   testX(1000, 01, 01, 0.0000, "1000-01-01.0")
   # Max legal
   testX(3000, 01, 01, 0.0000, "3000-01-01.0")
 
-  # Normal 1 dp:
-  testX(1999, 07, 23, 0 / 1464, "1999-07-23.0")
-  testX(1999, 07, 23, 732 / 1464, "1999-07-23.5")
-  # Normal 2 dp:
-  testX(1999, 07, 23, 161 / 1464, "1999-07-23.11")
-  testX(1999, 07, 23, 571 / 1464, "1999-07-23.39")
-  testX(1999, 07, 23, 893 / 1464, "1999-07-23.61")
-  testX(1999, 07, 23, 1303 / 1464, "1999-07-23.89")
-  # Normal 3 dp:
-  testX(1999, 07, 23, 3 / 1464, "1999-07-23.002")
-  testX(1999, 07, 23, 729 / 1464, "1999-07-23.498")
-  testX(1999, 07, 23, 735 / 1464, "1999-07-23.502")
-  # Normal 4 dp:
-  testX(1999, 07, 23, 1 / 1464, "1999-07-23.0007")
-  testX(1999, 07, 23, 487 / 1464, "1999-07-23.3327")
-  testX(1999, 07, 23, 488 / 1464, "1999-07-23.3333")
-  testX(1999, 07, 23, 490 / 1464, "1999-07-23.3347")
-  testX(1999, 07, 23, 731 / 1464, "1999-07-23.4993")
-  testX(1999, 07, 23, 733 / 1464, "1999-07-23.5007")
-  testX(1999, 07, 23, 974 / 1464, "1999-07-23.6653")
-  testX(1999, 07, 23, 976 / 1464, "1999-07-23.6667")
-  testX(1999, 07, 23, 977 / 1464, "1999-07-23.6673")
-  testX(1999, 07, 23, 1463 / 1464, "1999-07-23.9993")
+  # Days are the same length in leap and non-leap years
+  for (y in c(1999, 2000)) {
+    # 1 dp:
+    testX(y, 07, 23, 0 / 960, paste0(y, "-07-23.0"))
+    testX(y, 07, 23, 96 / 960, paste0(y, "-07-23.1"))
+    testX(y, 07, 23, 480 / 960, paste0(y, "-07-23.5"))
+    testX(y, 07, 23, 864 / 960, paste0(y, "-07-23.9"))
+    # 2 dp:
+    testX(y, 07, 23, 48 / 960, paste0(y, "-07-23.05"))
+    testX(y, 07, 23, 240 / 960, paste0(y, "-07-23.25"))
+    testX(y, 07, 23, 432 / 960, paste0(y, "-07-23.45"))
+    testX(y, 07, 23, 912 / 960, paste0(y, "-07-23.95"))
+    # 3 dp:
+    testX(y, 07, 23, 1 / 960, paste0(y, "-07-23.001"))
+    testX(y, 07, 23, 120 / 960, paste0(y, "-07-23.125"))
+    testX(y, 07, 23, 479 / 960, paste0(y, "-07-23.499"))
+    testX(y, 07, 23, 481 / 960, paste0(y, "-07-23.501"))
+    testX(y, 07, 23, 840 / 960, paste0(y, "-07-23.875"))
+    testX(y, 07, 23, 959 / 960, paste0(y, "-07-23.999"))
+    # 4 dp:
+    testX(y, 07, 23, 2 / 960, paste0(y, "-07-23.0021"))
+    testX(y, 07, 23, 7 / 960, paste0(y, "-07-23.0073"))
+    testX(y, 07, 23, 319 / 960, paste0(y, "-07-23.3323"))
+    testX(y, 07, 23, 320 / 960, paste0(y, "-07-23.3333"))
+    testX(y, 07, 23, 321 / 960, paste0(y, "-07-23.3344"))
+    testX(y, 07, 23, 640 / 960, paste0(y, "-07-23.6667"))
+    testX(y, 07, 23, 641 / 960, paste0(y, "-07-23.6677"))
+    testX(y, 07, 23, 958 / 960, paste0(y, "-07-23.9979"))
+  }
 
-  # Leap 1 dp:
-  testX(2000, 07, 23, 0 / 1460, "2000-07-23.0")
-  testX(2000, 07, 23, 146 / 1460, "2000-07-23.1")
-  testX(2000, 07, 23, 730 / 1460, "2000-07-23.5")
-  testX(2000, 07, 23, 1314 / 1460, "2000-07-23.9")
-  # Leap 2 dp:
-  testX(2000, 07, 23, 73 / 1460, "2000-07-23.05")
-  testX(2000, 07, 23, 657 / 1460, "2000-07-23.45")
-  testX(2000, 07, 23, 803 / 1460, "2000-07-23.55")
-  testX(2000, 07, 23, 1387 / 1460, "2000-07-23.95")
-  # Leap 3 dp:
-  testX(2000, 07, 23, 16 / 1460, "2000-07-23.011")
-  testX(2000, 07, 23, 714 / 1460, "2000-07-23.489")
-  testX(2000, 07, 23, 746 / 1460, "2000-07-23.511")
-  testX(2000, 07, 23, 1444 / 1460, "2000-07-23.989")
-  # Leap 4 dp:
-  testX(2000, 07, 23, 1 / 1460, "2000-07-23.0007")
-  testX(2000, 07, 23, 486 / 1460, "2000-07-23.3329")
-  testX(2000, 07, 23, 487 / 1460, "2000-07-23.3336")
-  testX(2000, 07, 23, 729 / 1460, "2000-07-23.4993")
-  testX(2000, 07, 23, 731 / 1460, "2000-07-23.5007")
-  testX(2000, 07, 23, 973 / 1460, "2000-07-23.6664")
-  testX(2000, 07, 23, 974 / 1460, "2000-07-23.6671")
-  testX(2000, 07, 23, 1459 / 1460, "2000-07-23.9993")
+  # 29 Feb in a leap year:
+  testX(2000, 02, 29, 0 / 240, "2000-02-29.0")
+  testX(2000, 02, 29, 1 / 240, "2000-02-29.0042")
+  testX(2000, 02, 29, 24 / 240, "2000-02-29.1")
+  testX(2000, 02, 29, 60 / 240, "2000-02-29.25")
+  testX(2000, 02, 29, 120 / 240, "2000-02-29.5")
+  testX(2000, 02, 29, 239 / 240, "2000-02-29.9958")
 })
 
 # print.datey <- function(x, include_day_fraction = TRUE, max = NULL, ...) ==================================================

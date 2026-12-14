@@ -1,3 +1,35 @@
+# datey 0.2.0
+
+This version changes the annual grid, so results differ from 0.1.3 and stored
+`datey` and `durationy` values from earlier versions are not compatible.
+
+- The annual grid now has the same layout in every year. Each day is 960
+  clicks except 29 February, which is 240 clicks, i.e. a quarter of the length
+  of the other days. A year is 350,640 clicks, i.e. 365.25 days.
+  Previously a year was 534,360 clicks and each day was 1/365 or 1/366 of its
+  calendar year.
+- Adding a whole number of years to a `datey` now always gives the same month,
+  day and day fraction in another year, so anniversaries, ages and comparisons
+  of periods between years are exact. `is_start_day()` and `is_mid_day()` are
+  preserved when whole years are added.
+- 29 February is on the grid in every year. In a year that is not a leap year
+  it can be reached by arithmetic, e.g. `start_day(2024, 2, 29) + durationy(1)`,
+  and is shown as 29 February, e.g. `2025-02-29.0`. It is still rejected as an
+  input when a calendar date is expected, except for text with no
+  `day_fraction` argument so that `datey(as.character(x))` always gives `x`.
+  In such a year `end_day()` of 28 February is `start_day()` of 1 March.
+- A year now divides exactly into 4, 12, 60, 180 and 360 parts, each of which
+  has an exact midpoint.
+- `datey()` for `POSIXct` and `POSIXlt` now takes the day fraction from the
+  time of day.
+- `durationy()` for text now applies the limit of 2000 years before rounding,
+  as it already did for numbers. For example, `"2000.000001 yr"` is invalid
+  even though the fraction is less than half a click.
+- Anniversary days are now the same as ordinary days and their functions are
+  retained for compatibility. `start_anniversary_day()` differs from
+  `start_day()` only in accepting 29 February in every year.
+
+
 # datey 0.1.3
 
 - Added anniversary days for circumstances where anniversaries are the main

@@ -39,34 +39,28 @@ If the \code{datey} is not the start of an anniversary day then
 all components are \code{NA}.
 }
 \description{
-The position of a date relative to the start of its calendar year depends on
-whether that calendar year is a leap year or not.
-This means that in \strong{datey} (and reality!) the start of 2020-04-01 plus
-1 year is not equal to the start of 2021-04-01.
+The annual grid has the same layout in every year, with 29 February
+always taking a quarter of the length of the other days.
+This means that the start of every day is an anniversary day:
+adding a whole number of years always gives the start of the same month
+and day in another year.
 
-This is by design and is usually precisely what's required.
-But this behaviour can be awkward when anniversaries are the focus
-and, fictitious as it may be, the position of a date in a year is required to
-be the same regardless of whether the year is or is not a leap year.
-
-To help with such cases, \strong{datey} also provides anniversary days,
-which assume every year has 366 days but that 29 February is just under
-a quarter of the length of the other days. This convenient fiction ensures
-that anniversaries always occur at the same point in the year.
-
-These functions are intended for special cases, e.g. when anniversaries are
-used to define datasets.
-\emph{For standard calculations, the normal approach is recommended.}
+These functions date from when that was not the case and are retained for
+compatibility:
+\itemize{
+\item \code{start_anniversary_day()} is the same as \code{\link[=start_day]{start_day()}} except that
+29 February is valid for all years.
+\item \code{is_start_anniversary_day()} is the same as \code{\link[=is_start_day]{is_start_day()}}.
+\item \code{start_anniversary_day_to_ymd()} is the same as \code{\link[=to_ymdf]{to_ymdf()}} except that
+it has no \code{day_fraction} and all components are \code{NA} if the \code{datey} is
+not the start of a day.
+}
 }
 \examples{
-# Adding whole years to the start of a day can leave the day boundary,
-# because days in a leap year are shorter:
-t <- start_day(2020, 4, 1) + durationy(0:4)
-t
-is_start_day(t)
-
-# Anniversary days stay on the anniversary:
+# Adding whole years to the start of a day stays on the same day:
 anniversary <- start_anniversary_day(2020, 4, 1) + durationy(0:4)
+anniversary
+identical(anniversary, start_day(2020, 4, 1) + durationy(0:4))
 is_start_anniversary_day(anniversary)
 as.data.frame(start_anniversary_day_to_ymd(anniversary))
 
@@ -74,12 +68,8 @@ as.data.frame(start_anniversary_day_to_ymd(anniversary))
 leap_day <- start_anniversary_day(2020, 2, 29) + durationy(0:4)
 as.data.frame(start_anniversary_day_to_ymd(leap_day))
 
-# The cost is that anniversary days rarely match calendar days. Indeed, in
-# 2020, a leap year, the 1 April anniversary day starts on 31 March:
-anniversary[1:2]
-
-# Anniversary day deconstruction is NA for non-anniversary days:
-as.data.frame(start_anniversary_day_to_ymd(start_day(2020, 4, 1)))
+# Anniversary day deconstruction is NA other than at the start of a day:
+as.data.frame(start_anniversary_day_to_ymd(mid_day(2020, 4, 1)))
 }
 \seealso{
 \link{datey}, \link{datey_components}, \link{is_xxx_day}

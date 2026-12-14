@@ -40,6 +40,10 @@ is 0 (i.e. \code{.0}).
 
 Note that a \code{datey} created as the end of a day (or with day fraction 1) will
 print as the start of the following day.
+
+29 February is on the annual grid in every year and so a \code{datey}
+reached by arithmetic can print as 29 February in a year that is not a
+leap year. See \link{datey} for details.
 }
 \examples{
 start      <- start_day(2001, 2, 3)
@@ -49,7 +53,7 @@ end        <- end_day(  2001, 2, 3)
 
 format(start)                               # "2001-02-03.0"
 format(start, include_day_fraction = FALSE) # "2001-02-03"
-format(fractional)                          # "2001-02-03.4447"
+format(fractional)                          # "2001-02-03.4448"
 format(mid)                                 # "2001-02-03.5"
 format(end)                                 # "2001-02-04.0"
 }
