@@ -56,8 +56,8 @@ cpp_dateyFromRDateAndFraction <- function(rDate, dayFraction, strict) {
   .Call(`_datey_cpp_dateyFromRDateAndFraction`, rDate, dayFraction, strict)
 }
 
-cpp_dateyToRString <- function(clicks, includeDayFraction) {
-  .Call(`_datey_cpp_dateyToRString`, clicks, includeDayFraction)
+cpp_dateyToRString <- function(clicks, includeDayFraction, dayFractionDigits) {
+  .Call(`_datey_cpp_dateyToRString`, clicks, includeDayFraction, dayFractionDigits)
 }
 
 cpp_dateyFromRStringOnly <- function(x, strict, blankIsNA) {
@@ -120,8 +120,8 @@ cpp_dateyIntervalIncludes <- function(interval, value) {
   .Call(`_datey_cpp_dateyIntervalIncludes`, interval, value)
 }
 
-cpp_dateyIntervalToRString <- function(interval, includeDayFraction) {
-  .Call(`_datey_cpp_dateyIntervalToRString`, interval, includeDayFraction)
+cpp_dateyIntervalToRString <- function(interval, includeDayFraction, dayFractionDigits) {
+  .Call(`_datey_cpp_dateyIntervalToRString`, interval, includeDayFraction, dayFractionDigits)
 }
 
 cpp_durationyIsNA <- function(clicks) {

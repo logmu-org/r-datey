@@ -57,6 +57,7 @@ reference:
   - seq
   - combine
   - subset
+  - unique
   - replicate
 - title: 'Properties of `datey` and `durationy`'
   contents:
@@ -74,8 +75,11 @@ reference:
 - title: Operators and statistics
   contents:
   - ops
+  - diff
+  - maths
   - mean
   - max_min
+  - summary
 - title: '`datey_interval`'
   contents:
   - datey_interval

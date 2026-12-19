@@ -406,9 +406,42 @@ int firstJulianDayOfYear(int year)
   return k * (365 * 4 + 1) / 4 - cent + cent / 4;
 }
 
-// Leaves pChars pointing to trailing `\0` end byte
-void writeValidDatey(int datey, bool includeDayFraction, char*& pChars)
+// Rounds the day fraction to `digits` decimal places with exact ties going to
+// the even digit, and returns it multiplied by 10^digits.
+// If the fraction rounds up to 1 then `datey` is moved to the start of the next
+// day on the grid, which after 28 Feb is 29 Feb in every year.
+int roundDayFraction(int& datey, int digits)
 {
+  int dayOfLeapYear, clicksIntoDay, clicksInDay;
+  splitClicksFromStartOfYear(datey % ClicksPerYear, dayOfLeapYear, clicksIntoDay, clicksInDay);
+
+  int scale = 1;
+  for (int i = 0; i < digits; ++i) { scale *= 10; }
+
+  // Integer arithmetic so that ties are exact.
+  // There is no overflow because this is less than 960 * 10^4.
+  int scaledClicks = clicksIntoDay * scale;
+  int result = scaledClicks / clicksInDay;
+  int twiceRemainder = 2 * (scaledClicks - result * clicksInDay);
+  if (twiceRemainder > clicksInDay || (twiceRemainder == clicksInDay && result % 2 == 1)) { ++result; }
+
+  if (result == scale)
+  {
+    datey += clicksInDay - clicksIntoDay;
+    return 0;
+  }
+  return result;
+}
+
+// `dayFractionDigits` is the fixed number of decimal places (1 to 4), or 0 for
+// up to 4 decimal places without trailing zeros.
+// Leaves pChars pointing to trailing `\0` end byte
+void writeValidDatey(int datey, bool includeDayFraction, int dayFractionDigits, char*& pChars)
+{
+  bool hasFixedDigits = includeDayFraction && dayFractionDigits > 0;
+  // This may change `datey`
+  int roundedFraction = hasFixedDigits ? roundDayFraction(datey, dayFractionDigits) : 0;
+
   auto ymdf = dateyToYMDF(datey);
 
   writeN(std::get<0>(ymdf), pChars, 4);
@@ -417,7 +450,14 @@ void writeValidDatey(int datey, bool includeDayFraction, char*& pChars)
   pChars[7] = '-';
   writeN(std::get<2>(ymdf), pChars + 8, 2);
 
-  if (includeDayFraction)
+  if (hasFixedDigits)
+  {
+    pChars[10] = '.';
+    writeN(roundedFraction, pChars + 11, dayFractionDigits);
+    pChars += 11 + dayFractionDigits;
+    *pChars = '\0';
+  }
+  else if (includeDayFraction)
   {
     pChars[10] = '.';
 
@@ -444,7 +484,7 @@ void writeValidDatey(int datey, bool includeDayFraction, char*& pChars)
   }
 }
 
-cpp11::r_string dateyToRString(int datey, bool includeDayFraction)
+cpp11::r_string dateyToRString(int datey, bool includeDayFraction, int dayFractionDigits)
 {
   if (!isValidDatey(datey)) { return NA_STRING; }
 
@@ -455,7 +495,7 @@ cpp11::r_string dateyToRString(int datey, bool includeDayFraction)
 
   char* pChars = chars;
 
-  writeValidDatey(datey, includeDayFraction, pChars);
+  writeValidDatey(datey, includeDayFraction, dayFractionDigits, pChars);
 
   return cpp11::r_string(chars);
 }

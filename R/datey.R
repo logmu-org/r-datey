@@ -101,7 +101,8 @@ NA_datey_ <- datey_from_clicks(NA_integer_)
 #' a `datey`, `durationy` or `datey_interval` is expected.
 #' This is because its type is `logical` and potentially indicates user
 #' error. If you want an NA value with a **datey** system type, use one of `NA_datey_`, `NA_durationy_`
-#' or `NA_datey_interval_`.
+#' or `NA_datey_interval_`. The exception is that `NA` can be assigned to
+#' elements of an existing vector, e.g. `x[1] <- NA`.
 #'
 #' @param x The `datey`, `durationy` or `datey_interval` to test for NA.
 #' @param recursive	Currently required to be `FALSE` (the default).
@@ -152,6 +153,10 @@ anyNA.datey <- function(x, recursive = FALSE) {
 #' - `is_durationy()` tests whether an object is a `durationy`.
 #' - `is_datey_interval()` tests whether an object is a `datey_interval`.
 #'
+#' `is.numeric()` is `FALSE` for all three types, as it is for `Date`, because
+#' their underlying values are not years and should not be used as numbers.
+#' Use `as.numeric()` to convert a `datey` or `durationy` to years.
+#'
 #' @param x The object to test.
 #' @returns
 #'   A logical scalar indicating whether `x` a `datey`, `durationy` or
@@ -163,6 +168,7 @@ anyNA.datey <- function(x, recursive = FALSE) {
 #' is_datey(t)
 #' is_datey(NULL)
 #' is_datey(NA)
+#' is.numeric(t)
 #'
 #' d <- durationy(0:2)
 #' d
@@ -181,6 +187,10 @@ NULL
 #' @rdname is_type
 #' @export
 is_datey <- function(x) typeof(x) == "integer" && isa(x, c("datey", "datey_type"))
+
+#' @rdname is_type
+#' @export
+is.numeric.datey_type <- function(x) FALSE
 
 
 #' Get year, month, day or day_fraction breakdown of a `datey`
@@ -741,6 +751,12 @@ as.integer.datey <- function(x, ...) {
 #' If `include_day_fraction` is `TRUE` then `[.F...]` is included even if it
 #' is 0 (i.e. `.0`).
 #'
+#' If `day_fraction_digits` is provided then the day fraction is rounded to that
+#' number of decimal places, with trailing zeros kept and exact ties going to the
+#' even digit. A fraction that rounds up to 1 is shown as the start of the next
+#' day on the annual grid, which after 28&#xA0;February is 29&#xA0;February in
+#' every year. Rounded text does not in general convert back to the same value.
+#'
 #' Note that a `datey` created as the end of a day (or with day fraction 1) will
 #' print as the start of the following day.
 #'
@@ -750,6 +766,8 @@ as.integer.datey <- function(x, ...) {
 #' @param x The `datey` to print or format.
 #' @param include_day_fraction Whether to include the fractional day part.
 #' Defaults to `TRUE`.
+#' @param day_fraction_digits The number of decimal places of the day fraction,
+#' from 1 to 4. Defaults to `NULL`, meaning up to 4 places as needed.
 #' @param  max Numeric or `NULL`, specifying the maximal number of entries to be
 #' printed. When `NULL`, `getOption("max.print")` used. Defaults to `NULL`.
 #' @param ... Other arguments.
@@ -764,6 +782,7 @@ as.integer.datey <- function(x, ...) {
 #' format(start)                               # "2001-02-03.0"
 #' format(start, include_day_fraction = FALSE) # "2001-02-03"
 #' format(fractional)                          # "2001-02-03.4448"
+#' format(fractional, day_fraction_digits = 1) # "2001-02-03.4"
 #' format(mid)                                 # "2001-02-03.5"
 #' format(end)                                 # "2001-02-04.0"
 #' @seealso [datey]
@@ -776,23 +795,23 @@ as.character.datey <- function(x, ...) format.datey(x)
 
 #' @rdname text_from_datey
 #' @export
-format.datey <- function(x, include_day_fraction = TRUE, ...) {
+format.datey <- function(x, include_day_fraction = TRUE, day_fraction_digits = NULL, ...) {
   ensure_is_datey(x)
   ensure_is_switch(include_day_fraction)
-  cpp_dateyToRString(x, include_day_fraction)
+  cpp_dateyToRString(x, include_day_fraction, day_fraction_digits_for_cpp(day_fraction_digits, include_day_fraction))
 }
 
 #' @rdname text_from_datey
 #' @export
-print.datey <- function(x, include_day_fraction = TRUE, max = NULL, ...) {
+print.datey <- function(x, include_day_fraction = TRUE, max = NULL, day_fraction_digits = NULL, ...) {
   if (is.null(max)) max <- getOption("max.print", 9999L)
 
   if (max < length(x)) {
-    print(noquote(format(x[seq_len(max)], include_day_fraction)), max = max + 1, ...)
+    print(noquote(format(x[seq_len(max)], include_day_fraction, day_fraction_digits)), max = max + 1, ...)
     cat(" [ reached 'max' / getOption(\"max.print\") -- omitted",
         length(x) - max, 'entries ]\n')
   } else if (length(x)) {
-    print(noquote(format(x, include_day_fraction)), max = max, ...)
+    print(noquote(format(x, include_day_fraction, day_fraction_digits)), max = max, ...)
   }
   else {
     cat(class(x)[1L], "of length 0\n")

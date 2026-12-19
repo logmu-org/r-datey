@@ -3,11 +3,14 @@
 \name{is_type}
 \alias{is_type}
 \alias{is_datey}
+\alias{is.numeric.datey_type}
 \alias{is_datey_interval}
 \alias{is_durationy}
 \title{Is \code{x} a \code{datey}, \code{durationy} or \code{datey_interval}?}
 \usage{
 is_datey(x)
+
+\method{is.numeric}{datey_type}(x)
 
 is_datey_interval(x)
 
@@ -28,6 +31,10 @@ These methods will always return a scalar logical \code{TRUE} or \code{FALSE}:
 \item \code{is_durationy()} tests whether an object is a \code{durationy}.
 \item \code{is_datey_interval()} tests whether an object is a \code{datey_interval}.
 }
+
+\code{is.numeric()} is \code{FALSE} for all three types, as it is for \code{Date}, because
+their underlying values are not years and should not be used as numbers.
+Use \code{as.numeric()} to convert a \code{datey} or \code{durationy} to years.
 }
 \examples{
 t <- datey(2000:2001)
@@ -35,6 +42,7 @@ t
 is_datey(t)
 is_datey(NULL)
 is_datey(NA)
+is.numeric(t)
 
 d <- durationy(0:2)
 d

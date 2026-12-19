@@ -187,19 +187,19 @@ test_that("`is.numeric.durationy()`, `as.numeric.durationy()` and `as.double.dur
   d_pos <- durationy(1.75)
   d_neg <- durationy(-123.1)
 
-  expect_identical(is.numeric(d_0), TRUE)
+  expect_identical(is.numeric(d_0), FALSE)
   expect_identical(as.numeric(d_0), 0)
   expect_identical(as.double(d_0), 0)
 
-  expect_identical(is.numeric(d_pos), TRUE)
+  expect_identical(is.numeric(d_pos), FALSE)
   expect_identical(as.numeric(d_pos), 1.75)
   expect_identical(as.double(d_pos), 1.75)
 
-  expect_identical(is.numeric(d_neg), TRUE)
+  expect_identical(is.numeric(d_neg), FALSE)
   expect_identical(as.numeric(d_neg), -123.1)
   expect_identical(as.double(d_neg), -123.1)
 
-  expect_identical(is.numeric(NA_durationy_), TRUE)
+  expect_identical(is.numeric(NA_durationy_), FALSE)
   expect_identical(as.numeric(NA_durationy_), NA_real_)
   expect_identical(as.double(NA_durationy_), NA_real_)
 })

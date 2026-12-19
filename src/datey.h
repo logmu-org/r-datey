@@ -66,8 +66,8 @@ int dateyFromRDateAndDayFraction(double rDate, double dayFraction, bool strict);
 int yearFromJulianDay(int julianDay);
 int firstJulianDayOfYear(int year);
 // The following leaves pChars pointing to trailing `\0` end byte
-void writeValidDatey(int datey, bool includeDayFraction, char*& pChars);
-cpp11::r_string dateyToRString(int datey, bool includeDayFraction);
+void writeValidDatey(int datey, bool includeDayFraction, int dayFractionDigits, char*& pChars);
+cpp11::r_string dateyToRString(int datey, bool includeDayFraction, int dayFractionDigits);
 int dateyFromRStringOnly(cpp11::r_string rString, bool strict, bool blankIsNA);
 int dateyFromRStringAndDayFraction(cpp11::r_string rString, double dayFraction, bool strict, bool blankIsNA);
 
@@ -116,4 +116,4 @@ inline bool isCollapsedDateyInterval(double punnedDouble)
 }
 
 double dateyInterval(int start, int end);
-cpp11::r_string dateyIntervalToRString(double dateyInterval, bool includeDayFraction);
+cpp11::r_string dateyIntervalToRString(double dateyInterval, bool includeDayFraction, int dayFractionDigits);

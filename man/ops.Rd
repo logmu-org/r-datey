@@ -17,6 +17,7 @@ See above table. In essence
 \itemize{
 \item subtracting two \code{datey}s results in a \code{durationy},
 \item comparing two \code{T}s results in a logical,
+\item dividing one \code{durationy} by another results in a number,
 \item adding or subtracting a \code{durationy} to or from a \code{T} results in a
 \code{T}, and
 \item mixing \code{durationy} and \code{datey} with numeric operands first converts
@@ -39,6 +40,7 @@ The following are the available binary operations on \code{datey},\code{duration
    \code{datey} \tab \code{+} \code{-} \tab \code{durationy} \tab \code{datey} \tab A date offset by a duration \cr
    \code{durationy} \tab \code{+} \tab \code{datey} \tab \code{datey} \tab A date offset by a duration \cr
    \code{durationy} \tab \code{+} \code{-} \tab \code{durationy} \tab \code{durationy} \tab Duration addition and subtraction \cr
+   \code{durationy} \tab \code{/} \tab \code{durationy} \tab \code{double} \tab Ratio of two durations \cr
    \code{datey} \tab \verb{\%to\%} \tab \code{datey} \tab \code{datey_interval} \tab Create a date interval -- syntactic sugar for \code{datey_interval()} \cr
    \code{datey_interval} \tab \verb{\%includes\%} \tab \code{datey} \tab \code{logical} \tab Whether an interval includes a date -- syntactic sugar for \code{interval_includes()} \cr
    \code{datey_interval} \tab \code{&} \tab \code{datey_interval} \tab \code{datey_interval} \tab Intersection of two date intervals -- \code{NA_datey_interval_} if the intervals are disjoint and non-adjacent \cr
@@ -67,7 +69,8 @@ Throughout the \strong{datey} package, \code{NA} will cause an error when used w
 a \code{datey}, \code{durationy} or \code{datey_interval} is expected.
 This is because its type is \code{logical} and potentially indicates user
 error. If you want an NA value with a \strong{datey} system type, use one of \code{NA_datey_}, \code{NA_durationy_}
-or \code{NA_datey_interval_}.
+or \code{NA_datey_interval_}. The exception is that \code{NA} can be assigned to
+elements of an existing vector, e.g. \code{x[1] <- NA}.
 }
 \examples{
 t_2000 <- datey(2000)
@@ -82,6 +85,7 @@ t_2001 - t_2000 # `datey` - `datey` is a `durationy`
 t_2000 + d_0.5  # `datey` + `durationy` is a `datey`
 t_2001 - d_0.5  # `datey` - `durationy` is a `datey`
 t_2000 + 0.5    # Arithmetic with numerics results in a double
+d_0.5 / durationy(2) # `durationy` / `durationy` is a number
 d_0.5 + d_0.5   # `durationy` + `durationy` is a `durationy`
 d_0.5 + 0.5     # Arithmetic with numerics results in a double
 d_0.5 * 2       # Arithmetic with numerics results in a double

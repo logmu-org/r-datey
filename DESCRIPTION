@@ -1,6 +1,6 @@
 Package: datey
 Title: Exact Date and Duration Arithmetic on an Annual Grid
-Version: 0.2.0
+Version: 0.2.1
 Authors@R: 
     person("Tim", "Gordon", , "tim@timgord.com", role = c("aut", "cre"),
            comment = c(ORCID = "0009-0006-3087-4384"))
@@ -16,6 +16,8 @@ URL: https://r-datey.logmu.org/, https://github.com/logmu-org/r-datey
 BugReports: https://github.com/logmu-org/r-datey/issues
 Depends: 
     R (>= 4.0.0)
+Imports:
+    stats
 Suggests:
     knitr,
     pillar,

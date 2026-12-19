@@ -1,27 +1,25 @@
-# CRAN submission comments - datey 0.2.0
+# CRAN submission comments - datey 0.2.1
 
 ## Summary
 
-This release changes the annual grid on which dates are represented.
+This release follows soon after 0.2.0 because it fixes faults that could give
+wrong results without an error or warning:
 
-Previously each day was 1/365 or 1/366 of its calendar year. Now every year
-has the same layout: each day is the same length except 29 February, which is
-a quarter of the length of the other days. This means that adding a whole
-number of years to a date always gives the same month and day in another year,
-which is what users of the package need for ages, anniversaries and
-comparisons of periods between years.
+- Assigning a number to an element of a `durationy`, e.g. `x[1] <- 5`, stored
+  a wrong value. Only a value of the same type or `NA` can now be assigned.
+- `unique()`, `[[` and `as.list()` returned the underlying integers instead of
+  dates or durations. This also affected `lapply()`, `factor()`, `split()` and
+  other functions that use them.
+- `summary()` of a `durationy` mixed different units, and sorting a
+  `datey_interval` gave a meaningless order.
 
-This is a deliberate breaking change:
+To prevent similar faults, `is.numeric()` is now `FALSE` for the package's
+types, as it is for `Date`, and functions such as `round()` and `cumsum()` are
+now errors for them.
 
-- Numerical results differ from 0.1.3, typically by a fraction of a day.
-- Stored `datey` and `durationy` values from earlier versions are not
-  compatible with this version.
-
-No exported function has been added or removed and no function signature has
-changed. The changes are described in `NEWS.md` and in the package vignettes.
-
-An earlier submission numbered 0.2.0 was withdrawn before publication. This
-submission replaces it and is unrelated to its contents.
+No exported function has been removed. The new functions are S3 methods, and
+some `format()` and `print()` methods have a new optional argument. Stored
+values from 0.2.0 remain valid. The changes are described in `NEWS.md`.
 
 ## Test environments
 
@@ -36,7 +34,7 @@ submission replaces it and is unrelated to its contents.
 
 ## R CMD check results
 
-0 errors | 0 warnings | 0 notes
+TODO: confirm the environments above and enter the results for 0.2.1
 
 ## Reverse dependencies
 

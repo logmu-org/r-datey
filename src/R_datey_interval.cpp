@@ -290,7 +290,7 @@ logicals cpp_dateyIntervalIncludes(doubles interval, integers value)
 }
 
 [[cpp11::register]]
-strings cpp_dateyIntervalToRString(doubles interval, bool includeDayFraction)
+strings cpp_dateyIntervalToRString(doubles interval, bool includeDayFraction, int dayFractionDigits)
 {
   R_xlen_t n = interval.size();
 
@@ -298,7 +298,7 @@ strings cpp_dateyIntervalToRString(doubles interval, bool includeDayFraction)
 
   for(R_xlen_t i = 0; i < n; ++i)
   {
-    result[i] = dateyIntervalToRString(interval[i], includeDayFraction);
+    result[i] = dateyIntervalToRString(interval[i], includeDayFraction, dayFractionDigits);
   }
 
   return result;

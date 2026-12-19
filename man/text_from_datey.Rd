@@ -9,9 +9,15 @@
 \usage{
 \method{as.character}{datey}(x, ...)
 
-\method{format}{datey}(x, include_day_fraction = TRUE, ...)
+\method{format}{datey}(x, include_day_fraction = TRUE, day_fraction_digits = NULL, ...)
 
-\method{print}{datey}(x, include_day_fraction = TRUE, max = NULL, ...)
+\method{print}{datey}(
+  x,
+  include_day_fraction = TRUE,
+  max = NULL,
+  day_fraction_digits = NULL,
+  ...
+)
 }
 \arguments{
 \item{x}{The \code{datey} to print or format.}
@@ -20,6 +26,9 @@
 
 \item{include_day_fraction}{Whether to include the fractional day part.
 Defaults to \code{TRUE}.}
+
+\item{day_fraction_digits}{The number of decimal places of the day fraction,
+from 1 to 4. Defaults to \code{NULL}, meaning up to 4 places as needed.}
 
 \item{max}{Numeric or \code{NULL}, specifying the maximal number of entries to be
 printed. When \code{NULL}, \code{getOption("max.print")} used. Defaults to \code{NULL}.}
@@ -38,6 +47,12 @@ A \code{datey} is printed as either
 If \code{include_day_fraction} is \code{TRUE} then \verb{[.F...]} is included even if it
 is 0 (i.e. \code{.0}).
 
+If \code{day_fraction_digits} is provided then the day fraction is rounded to that
+number of decimal places, with trailing zeros kept and exact ties going to the
+even digit. A fraction that rounds up to 1 is shown as the start of the next
+day on the annual grid, which after 28 February is 29 February in
+every year. Rounded text does not in general convert back to the same value.
+
 Note that a \code{datey} created as the end of a day (or with day fraction 1) will
 print as the start of the following day.
 
@@ -54,6 +69,7 @@ end        <- end_day(  2001, 2, 3)
 format(start)                               # "2001-02-03.0"
 format(start, include_day_fraction = FALSE) # "2001-02-03"
 format(fractional)                          # "2001-02-03.4448"
+format(fractional, day_fraction_digits = 1) # "2001-02-03.4"
 format(mid)                                 # "2001-02-03.5"
 format(end)                                 # "2001-02-04.0"
 }

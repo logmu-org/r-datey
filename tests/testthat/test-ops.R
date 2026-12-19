@@ -200,7 +200,30 @@ test_that("undefined operators throw errors for durationys", {
   D2 <- durationy(2)
 
   expect_error(D1 * D2)
-  expect_error(D1 / D2)
+  expect_error(D1 %/% D2)
+  expect_error(D1 %% D2)
+})
+
+test_that("a duration divided by a duration is a number", {
+  d <- durationy(c(1, 2.5, -3, NA))
+  expect_identical(d / durationy(2), c(0.5, 1.25, -1.5, NA))
+  expect_identical(durationy(1) / durationy(0), Inf)
+  expect_error(durationy(1) / datey(2000))
+  expect_error(datey(2000) / durationy(1))
+})
+
+test_that("only `abs()` of a duration is defined in the `Math` group", {
+  d <- durationy(c(1, -2.5, NA))
+  expect_identical(abs(d), durationy(c(1, 2.5, NA)))
+
+  interval <- 2000 %to% 2001
+  expect_error(abs(datey(2000)), "`abs` is not defined for `datey`")
+  expect_error(abs(interval), "`abs` is not defined for `datey_interval`")
+  for (f in list(round, signif, floor, ceiling, trunc, sqrt, sign, exp, cumsum, cummax)) {
+    expect_error(f(d), "is not defined for `durationy`")
+    expect_error(f(datey(2000)), "is not defined for `datey`")
+    expect_error(f(interval), "is not defined for `datey_interval`")
+  }
 })
 
 test_that("datey / durationy operators with numerics", {

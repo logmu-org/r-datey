@@ -448,7 +448,7 @@ integers cpp_dateyFromRDateAndFraction(doubles rDate, doubles dayFraction, bool 
 }
 
 [[cpp11::register]]
-strings cpp_dateyToRString(integers clicks, bool includeDayFraction)
+strings cpp_dateyToRString(integers clicks, bool includeDayFraction, int dayFractionDigits)
 {
   R_xlen_t n = clicks.size();
 
@@ -456,7 +456,7 @@ strings cpp_dateyToRString(integers clicks, bool includeDayFraction)
 
   for(R_xlen_t i = 0; i < n; ++i)
   {
-    result[i] = dateyToRString(clicks[i], includeDayFraction);
+    result[i] = dateyToRString(clicks[i], includeDayFraction, dayFractionDigits);
   }
 
   return result;

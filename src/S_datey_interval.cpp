@@ -17,7 +17,7 @@ double dateyInterval(int start, int end)
   return getDoubleFromStartEnd(start, end);
 }
 
-cpp11::r_string dateyIntervalToRString(double interval, bool includeDayFraction)
+cpp11::r_string dateyIntervalToRString(double interval, bool includeDayFraction, int dayFractionDigits)
 {
   auto start_end = getStartEndFromDouble(interval);
   int start = std::get<0>(start_end);
@@ -32,10 +32,10 @@ cpp11::r_string dateyIntervalToRString(double interval, bool includeDayFraction)
   char* pChars = chars;
 
   *pChars++ = '[';
-  writeValidDatey(start, includeDayFraction, pChars);
+  writeValidDatey(start, includeDayFraction, dayFractionDigits, pChars);
   *pChars++ = ',';
   *pChars++ = ' ';
-  writeValidDatey(end, includeDayFraction, pChars);
+  writeValidDatey(end, includeDayFraction, dayFractionDigits, pChars);
   *pChars++ = ')';
   *pChars = '\0';
 

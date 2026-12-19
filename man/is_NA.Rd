@@ -64,7 +64,8 @@ Throughout the \strong{datey} package, \code{NA} will cause an error when used w
 a \code{datey}, \code{durationy} or \code{datey_interval} is expected.
 This is because its type is \code{logical} and potentially indicates user
 error. If you want an NA value with a \strong{datey} system type, use one of \code{NA_datey_}, \code{NA_durationy_}
-or \code{NA_datey_interval_}.
+or \code{NA_datey_interval_}. The exception is that \code{NA} can be assigned to
+elements of an existing vector, e.g. \code{x[1] <- NA}.
 }
 \examples{
   t <- c(NA_datey_, datey(2000), datey(999.99, strict = FALSE))

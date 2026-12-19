@@ -8,6 +8,18 @@
 \alias{[<-.datey}
 \alias{[<-.durationy}
 \alias{[<-.datey_interval}
+\alias{[[.datey}
+\alias{[[.durationy}
+\alias{[[.datey_interval}
+\alias{[[<-.datey}
+\alias{[[<-.durationy}
+\alias{[[<-.datey_interval}
+\alias{length<-.datey}
+\alias{length<-.durationy}
+\alias{length<-.datey_interval}
+\alias{as.list.datey}
+\alias{as.list.durationy}
+\alias{as.list.datey_interval}
 \title{Subset \code{datey}, \code{durationy} or \code{datey_interval} vectors}
 \usage{
 \method{[}{datey}(x, i, ...)
@@ -21,6 +33,30 @@
 \method{[}{durationy}(x, i) <- value
 
 \method{[}{datey_interval}(x, i) <- value
+
+\method{[[}{datey}(x, i, ...)
+
+\method{[[}{durationy}(x, i, ...)
+
+\method{[[}{datey_interval}(x, i, ...)
+
+\method{[[}{datey}(x, i) <- value
+
+\method{[[}{durationy}(x, i) <- value
+
+\method{[[}{datey_interval}(x, i) <- value
+
+\method{length}{datey}(x) <- value
+
+\method{length}{durationy}(x) <- value
+
+\method{length}{datey_interval}(x) <- value
+
+\method{as.list}{datey}(x, ...)
+
+\method{as.list}{durationy}(x, ...)
+
+\method{as.list}{datey_interval}(x, ...)
 }
 \arguments{
 \item{x}{A \code{datey}, \code{durationy} or \code{datey_interval}.}
@@ -29,13 +65,26 @@
 
 \item{...}{Other arguments.}
 
-\item{value}{Value to assign.}
+\item{value}{Value to assign, or the new length for \code{length(x) <- value}.}
 }
 \value{
-The subset.
+\code{as.list()} returns a list. Otherwise a vector of the same type as \code{x}.
 }
 \description{
 Subsets \code{datey}, \code{durationy} or \code{datey_interval} vectors.
+
+Only a value of the same type as \code{x} can be assigned to elements of \code{x}, so
+use \code{x[1] <- datey(2000)} and not \code{x[1] <- 2000}. The exception is a plain
+\code{NA} (or \code{NA_real_} or \code{NA_integer_}), which is stored as an NA of the same
+type as \code{x}.
+
+\code{as.list()} gives a list of single values of the same type as \code{x}, and hence
+\code{lapply()}, \code{sapply()} and \code{vapply()} pass such values to their function.
+
+As for \code{Date}, the functions \code{ifelse()}, \code{unlist()} and \code{as.vector()}, and
+\code{for} loops over \code{x}, drop the type and give the underlying values, which are
+not years. To loop over \code{x}, use \verb{for (i in seq_along(x))} with \code{x[i]} or use
+\verb{for (element in as.list(x))}.
 }
 \examples{
   x <- datey(2001:2004)
@@ -43,6 +92,8 @@ Subsets \code{datey}, \code{durationy} or \code{datey_interval} vectors.
   x[2:3]
   x[2:3] <- datey(1999)
   x
+  x[[1]]
+  lapply(x, format)
 }
 \seealso{
 \link{datey}, \link{durationy}, \link{datey_interval}, \link{combine}

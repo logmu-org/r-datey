@@ -713,10 +713,10 @@ test_that("`datey.datey()` replaces the day fraction within the grid day", {
 # as.double.datey <- function(x, ...) ==================================================
 # as.numeric dispatches to as.double.XXX
 test_that("`is.numeric.datey()`, `as.numeric.datey()` and `as.double.datey()`", {
-  expect_identical(is.numeric(datey(2000, 1, 1, 0)), TRUE)
+  expect_identical(is.numeric(datey(2000, 1, 1, 0)), FALSE)
   expect_identical(as.numeric(datey(2000, 1, 1, 0)), 2000)
   expect_identical(as.double(datey(2000, 1, 1, 0)), 2000)
-  expect_identical(is.numeric(NA_datey_), TRUE)
+  expect_identical(is.numeric(NA_datey_), FALSE)
   expect_identical(as.numeric(NA_datey_), NA_real_)
   expect_identical(as.double(NA_datey_), NA_real_)
 })
@@ -838,6 +838,66 @@ test_that("`format.datey()`", {
   testX(2000, 02, 29, 60 / 240, "2000-02-29.25")
   testX(2000, 02, 29, 120 / 240, "2000-02-29.5")
   testX(2000, 02, 29, 239 / 240, "2000-02-29.9958")
+})
+
+test_that("`format.datey()` with `day_fraction_digits`", {
+  text <- function(x, digits) format(datey(x), day_fraction_digits = digits)
+
+  expect_identical(text("1945-01-11.2188", NULL), "1945-01-11.2188")
+  expect_identical(text("1945-01-11.2188", 1), "1945-01-11.2")
+  expect_identical(text("1945-01-11.2188", 2L), "1945-01-11.22")
+
+  # Trailing zeros are kept
+  expect_identical(text("2001-02-03.5", 3), "2001-02-03.500")
+  expect_identical(text("2001-02-03.0", 1), "2001-02-03.0")
+
+  # Exact ties go to the even digit
+  expect_identical(text(c("2001-02-03.05", "2001-02-03.15", "2001-02-03.25"), 1), paste0("2001-02-03.", c(0, 2, 2)))
+
+  # A fraction that rounds up to 1 moves to the next day on the grid
+  expect_identical(text("1945-01-11.94", 1), "1945-01-11.9")
+  expect_identical(text("1945-01-11.98", 1), "1945-01-12.0")
+  expect_identical(text("1945-01-11.98", 2), "1945-01-11.98")
+  expect_identical(text("2019-12-31.98", 1), "2020-01-01.0")
+  expect_identical(text("2999-12-31.98", 1), "3000-01-01.0")
+  expect_identical(text("2020-02-28.98", 1), "2020-02-29.0")
+  expect_identical(text("2020-02-29.98", 1), "2020-03-01.0")
+  expect_identical(text("2019-02-28.98", 1), "2019-02-29.0")
+  expect_identical(text("2019-02-29.98", 1), "2019-03-01.0")
+
+  expect_identical(format(c(datey(2000), NA_datey_), day_fraction_digits = 1), c("2000-01-01.0", NA))
+  expect_output(print(datey("1945-01-11.2188"), day_fraction_digits = 1), "1945-01-11.2$")
+})
+test_that("`format.datey()` with `day_fraction_digits` for every click in a year", {
+  x <- datey(2019) + durationy((0:350639) / 350640)
+  ymdf <- to_ymdf(x)
+  clicks_in_day <- ifelse(ymdf$month == 2L & ymdf$day == 29L, 240, 960)
+  clicks_into_day <- round(ymdf$day_fraction * clicks_in_day)
+  start_of_next_day <- x + durationy((clicks_in_day - clicks_into_day) / 350640)
+
+  for (digits in 1:4) {
+    scaled <- clicks_into_day * 10^digits
+    expected <- scaled %/% clicks_in_day
+    twice_remainder <- 2 * (scaled %% clicks_in_day)
+    round_up <- twice_remainder > clicks_in_day | (twice_remainder == clicks_in_day & expected %% 2 == 1)
+    expected <- expected + round_up
+    is_next_day <- expected == 10^digits
+    day <- x
+    day[is_next_day] <- start_of_next_day[is_next_day]
+    expected[is_next_day] <- 0
+    expected <- paste0(format(day, include_day_fraction = FALSE), sprintf(".%0*d", digits, as.integer(expected)))
+    expect_identical(format(x, day_fraction_digits = digits), expected)
+  }
+
+  # 4 places is the same as the default except for trailing zeros
+  expect_identical(sub("(\\..+?)0+$", "\\1", format(x, day_fraction_digits = 4), perl = TRUE), format(x))
+})
+test_that("`day_fraction_digits` is validated", {
+  x <- datey(2000)
+  for (digits in list(0, 5, 1.5, NA, NA_real_, "1", 1:2, numeric(), TRUE)) {
+    expect_error(format(x, day_fraction_digits = digits), "must be `NULL` or 1, 2, 3 or 4")
+  }
+  expect_error(format(x, include_day_fraction = FALSE, day_fraction_digits = 1), "cannot be used")
 })
 
 # print.datey <- function(x, include_day_fraction = TRUE, max = NULL, ...) ==================================================

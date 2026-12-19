@@ -209,6 +209,14 @@ test_that("`format.datey_interval()`", {
   expect_identical(format(interval, include_day_fraction = FALSE), "[2001-01-01, 2002-02-02)")
 })
 
+test_that("`format.datey_interval()` with `day_fraction_digits`", {
+  interval <- datey("2001-01-01.2188") %to% datey("2019-12-31.98")
+  expect_identical(format(interval, day_fraction_digits = 1), "[2001-01-01.2, 2020-01-01.0)")
+  expect_identical(format(interval, day_fraction_digits = 4), "[2001-01-01.2188, 2019-12-31.9802)")
+  expect_error(format(interval, include_day_fraction = FALSE, day_fraction_digits = 1), "cannot be used")
+  expect_output(print(interval, day_fraction_digits = 1), "[2001-01-01.2, 2020-01-01.0)", fixed = TRUE)
+})
+
 # print.datey <- function(x, include_day_fraction = TRUE, max = NULL, ...) ==================================================
 # NO EXPLICIT TEST
 

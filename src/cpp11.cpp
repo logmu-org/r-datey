@@ -104,10 +104,10 @@ extern "C" SEXP _datey_cpp_dateyFromRDateAndFraction(SEXP rDate, SEXP dayFractio
   END_CPP11
 }
 // R_datey.cpp
-strings cpp_dateyToRString(integers clicks, bool includeDayFraction);
-extern "C" SEXP _datey_cpp_dateyToRString(SEXP clicks, SEXP includeDayFraction) {
+strings cpp_dateyToRString(integers clicks, bool includeDayFraction, int dayFractionDigits);
+extern "C" SEXP _datey_cpp_dateyToRString(SEXP clicks, SEXP includeDayFraction, SEXP dayFractionDigits) {
   BEGIN_CPP11
-    return cpp11::as_sexp(cpp_dateyToRString(cpp11::as_cpp<cpp11::decay_t<integers>>(clicks), cpp11::as_cpp<cpp11::decay_t<bool>>(includeDayFraction)));
+    return cpp11::as_sexp(cpp_dateyToRString(cpp11::as_cpp<cpp11::decay_t<integers>>(clicks), cpp11::as_cpp<cpp11::decay_t<bool>>(includeDayFraction), cpp11::as_cpp<cpp11::decay_t<int>>(dayFractionDigits)));
   END_CPP11
 }
 // R_datey.cpp
@@ -216,10 +216,10 @@ extern "C" SEXP _datey_cpp_dateyIntervalIncludes(SEXP interval, SEXP value) {
   END_CPP11
 }
 // R_datey_interval.cpp
-strings cpp_dateyIntervalToRString(doubles interval, bool includeDayFraction);
-extern "C" SEXP _datey_cpp_dateyIntervalToRString(SEXP interval, SEXP includeDayFraction) {
+strings cpp_dateyIntervalToRString(doubles interval, bool includeDayFraction, int dayFractionDigits);
+extern "C" SEXP _datey_cpp_dateyIntervalToRString(SEXP interval, SEXP includeDayFraction, SEXP dayFractionDigits) {
   BEGIN_CPP11
-    return cpp11::as_sexp(cpp_dateyIntervalToRString(cpp11::as_cpp<cpp11::decay_t<doubles>>(interval), cpp11::as_cpp<cpp11::decay_t<bool>>(includeDayFraction)));
+    return cpp11::as_sexp(cpp_dateyIntervalToRString(cpp11::as_cpp<cpp11::decay_t<doubles>>(interval), cpp11::as_cpp<cpp11::decay_t<bool>>(includeDayFraction), cpp11::as_cpp<cpp11::decay_t<int>>(dayFractionDigits)));
   END_CPP11
 }
 // R_durationy.cpp
@@ -294,12 +294,12 @@ static const R_CallMethodDef CallEntries[] = {
     {"_datey_cpp_dateyIntervalIsNA",              (DL_FUNC) &_datey_cpp_dateyIntervalIsNA,              1},
     {"_datey_cpp_dateyIntervalIsProper",          (DL_FUNC) &_datey_cpp_dateyIntervalIsProper,          1},
     {"_datey_cpp_dateyIntervalStart",             (DL_FUNC) &_datey_cpp_dateyIntervalStart,             1},
-    {"_datey_cpp_dateyIntervalToRString",         (DL_FUNC) &_datey_cpp_dateyIntervalToRString,         2},
+    {"_datey_cpp_dateyIntervalToRString",         (DL_FUNC) &_datey_cpp_dateyIntervalToRString,         3},
     {"_datey_cpp_dateyIsNA",                      (DL_FUNC) &_datey_cpp_dateyIsNA,                      1},
     {"_datey_cpp_dateyToD",                       (DL_FUNC) &_datey_cpp_dateyToD,                       1},
     {"_datey_cpp_dateyToF",                       (DL_FUNC) &_datey_cpp_dateyToF,                       1},
     {"_datey_cpp_dateyToM",                       (DL_FUNC) &_datey_cpp_dateyToM,                       1},
-    {"_datey_cpp_dateyToRString",                 (DL_FUNC) &_datey_cpp_dateyToRString,                 2},
+    {"_datey_cpp_dateyToRString",                 (DL_FUNC) &_datey_cpp_dateyToRString,                 3},
     {"_datey_cpp_dateyToStartAnniversaryYMD",     (DL_FUNC) &_datey_cpp_dateyToStartAnniversaryYMD,     1},
     {"_datey_cpp_dateyToY",                       (DL_FUNC) &_datey_cpp_dateyToY,                       1},
     {"_datey_cpp_dateyToYMDF",                    (DL_FUNC) &_datey_cpp_dateyToYMDF,                    1},

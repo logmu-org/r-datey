@@ -424,9 +424,17 @@ interval_includes <- function(interval, value) {
 #' If `include_day_fraction` is `TRUE` then `[.F...]` is included even if it
 #' is 0 (i.e. `.0`).
 #'
+#' If `day_fraction_digits` is provided then the day fraction is rounded to that
+#' number of decimal places, with trailing zeros kept and exact ties going to the
+#' even digit. A fraction that rounds up to 1 is shown as the start of the next
+#' day on the annual grid, which after 28&#xA0;February is 29&#xA0;February in
+#' every year. Rounded text does not in general convert back to the same value.
+#'
 #' @param x The `datey_interval` to print or format.
 #' @param include_day_fraction Whether to include the fractional day part.
 #' Defaults to `TRUE`.
+#' @param day_fraction_digits The number of decimal places of the day fraction,
+#' from 1 to 4. Defaults to `NULL`, meaning up to 4 places as needed.
 #' @param  max Numeric or `NULL`, specifying the maximal number of entries to be
 #' printed. When `NULL`, `getOption("max.print")` used. Defaults to `NULL`.
 #' @param ... Further arguments to be passed from or to other methods.
@@ -442,23 +450,23 @@ as.character.datey_interval <- function(x, ...) format.datey_interval(x)
 
 #' @rdname text_from_datey_interval
 #' @export
-format.datey_interval <- function(x, include_day_fraction = TRUE, ...) {
+format.datey_interval <- function(x, include_day_fraction = TRUE, day_fraction_digits = NULL, ...) {
   ensure_is_datey_interval(x)
   ensure_is_switch(include_day_fraction)
-  cpp_dateyIntervalToRString(x, include_day_fraction)
+  cpp_dateyIntervalToRString(x, include_day_fraction, day_fraction_digits_for_cpp(day_fraction_digits, include_day_fraction))
 }
 
 #' @rdname text_from_datey_interval
 #' @export
-print.datey_interval <- function(x, include_day_fraction = TRUE, max = NULL, ...) {
+print.datey_interval <- function(x, include_day_fraction = TRUE, max = NULL, day_fraction_digits = NULL, ...) {
   if (is.null(max)) max <- getOption("max.print", 9999L)
 
   if (max < length(x)) {
-    print(noquote(format(x[seq_len(max)], include_day_fraction)), max=max+1, ...)
+    print(noquote(format(x[seq_len(max)], include_day_fraction, day_fraction_digits)), max=max+1, ...)
     cat(" [ reached 'max' / getOption(\"max.print\") -- omitted",
         length(x) - max, 'entries ]\n')
   } else if(length(x)) {
-    print(noquote(format(x, include_day_fraction)), max = max, ...)
+    print(noquote(format(x, include_day_fraction, day_fraction_digits)), max = max, ...)
   }
   else {
     cat(class(x)[1L], "of length 0\n")

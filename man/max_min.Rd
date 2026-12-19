@@ -5,7 +5,7 @@
 \alias{Summary.datey_interval}
 \alias{Summary.datey}
 \alias{Summary.durationy}
-\title{Minimum, maximum or range of \code{datey} or \code{durationy}}
+\title{Minimum, maximum, range or sum of \code{datey} or \code{durationy}}
 \usage{
 \method{Summary}{datey_interval}(..., na.rm = FALSE)
 
@@ -22,13 +22,19 @@
 \code{min} and \code{max} return a scalar.
 \code{range} returns a two element vector,
 the first element being the minimum and the second the maximum.
+\code{sum} returns a scalar \code{double}, and is an error for \code{datey}.
 }
 \description{
 Gets the minimum, maximum or range of one or more \code{datey} or \code{durationy}
 vectors. All arguments must be of the same type.
 
-Returns a typed NA (\code{NA_datey_} or \code{NA_durationy_}) for empty input or
-when all values are NA and \code{na.rm = TRUE}.
+Also gets the sum of one or more \code{durationy} vectors as a number of years.
+This is not a \code{durationy} because a total can easily be more than the
+\code{durationy} limit of 2000 years.
+
+\code{min}, \code{max} and \code{range} return a typed NA (\code{NA_datey_} or \code{NA_durationy_})
+for empty input or when all values are NA and \code{na.rm = TRUE}.
+\code{sum} returns 0 in these cases.
 
 These are S3 methods for the \code{Summary} group generic.
 }
@@ -38,6 +44,11 @@ These are S3 methods for the \code{Summary} group generic.
     min(t)
     max(t)
     range(t)
+
+    # Total exposure in years
+    start <- datey(c(2000, 2001.5))
+    end <- datey(c(2005, 2005))
+    sum(end - start)
 }
 \seealso{
 \link{datey}, \link{durationy}, \link{mean.datey}

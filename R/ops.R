@@ -22,6 +22,7 @@
 #' | `datey` | `+` `-` | `durationy` | `datey` | A date offset by a duration
 #' | `durationy` | `+` | `datey` | `datey` | A date offset by a duration
 #' | `durationy` | `+` `-` | `durationy` | `durationy` | Duration addition and subtraction
+#' | `durationy` | `/` | `durationy` | `double` | Ratio of two durations
 #' | `datey` | `%to%` | `datey` | `datey_interval` | Create a date interval -- syntactic sugar for `datey_interval()`
 #' | `datey_interval` | `%includes%` | `datey` | `logical` | Whether an interval includes a date -- syntactic sugar for `interval_includes()`
 #' | `datey_interval` | `&` | `datey_interval` | `datey_interval` | Intersection of two date intervals -- `NA_datey_interval_` if the intervals are disjoint and non-adjacent
@@ -47,13 +48,15 @@
 #' a `datey`, `durationy` or `datey_interval` is expected.
 #' This is because its type is `logical` and potentially indicates user
 #' error. If you want an NA value with a **datey** system type, use one of `NA_datey_`, `NA_durationy_`
-#' or `NA_datey_interval_`.
+#' or `NA_datey_interval_`. The exception is that `NA` can be assigned to
+#' elements of an existing vector, e.g. `x[1] <- NA`.
 #'
 #' @param e1 First parameter.
 #' @param e2 Second parameter (missing if a unary operator).
 #' @returns See above table. In essence
 #' - subtracting two `datey`s results in a `durationy`,
 #' - comparing two `T`s results in a logical,
+#' - dividing one `durationy` by another results in a number,
 #' - adding or subtracting a `durationy` to or from a `T` results in a
 #'   `T`, and
 #' - mixing `durationy` and `datey` with numeric operands first converts
@@ -74,6 +77,7 @@
 #' t_2000 + d_0.5  # `datey` + `durationy` is a `datey`
 #' t_2001 - d_0.5  # `datey` - `durationy` is a `datey`
 #' t_2000 + 0.5    # Arithmetic with numerics results in a double
+#' d_0.5 / durationy(2) # `durationy` / `durationy` is a number
 #' d_0.5 + d_0.5   # `durationy` + `durationy` is a `durationy`
 #' d_0.5 + 0.5     # Arithmetic with numerics results in a double
 #' d_0.5 * 2       # Arithmetic with numerics results in a double
@@ -124,6 +128,7 @@ Ops.datey_type <- function(e1, e2) {
   # D R D => logical
   # D + D => D
   # D - D => D
+  # D / D => double
 
   # T  + - == != < <= > >=  N => ?
   # N  + - == != < <= > >=  T => ?
@@ -209,6 +214,8 @@ Ops.datey_type <- function(e1, e2) {
         if (.Generic == "+") return(durationy_from_clicks(u1 + u2))
         # D - D => D
         if (.Generic == "-") return(durationy_from_clicks(u1 - u2))
+        # D / D => double
+        if (.Generic == "/") return(u1 / u2)
       }
 
     } else if (is_datey_interval(e1) || is_datey_interval(e2)) {
@@ -237,4 +244,34 @@ Ops.datey_type <- function(e1, e2) {
   }
 
   stop("Binary operator `", .Generic, "` is undefined for `", deparse(substitute(e1)), "` and `", deparse(substitute(e2)), "`.", call. = FALSE)
+}
+
+#' Mathematical functions
+#'
+#' @description
+#' `abs()` gives the magnitude of a `durationy`.
+#'
+#' All the other functions in the `Math` group, e.g. `round()`, `floor()`,
+#' `sqrt()` and `cumsum()`, are errors for a `durationy`, and all of them are
+#' errors for a `datey` or `datey_interval`. Use `as.double()` first if you want
+#' to apply them to years.
+#'
+#' @param x A `durationy`.
+#' @param ... Not used.
+#' @returns A `durationy`.
+#' @examples
+#'   d <- durationy(c(1, -2.5))
+#'   abs(d)
+#'   cumsum(as.double(d))
+#'   try(cumsum(d))
+#' @seealso [durationy], [ops], [max_min]
+#' @name maths
+NULL
+
+#' @rdname maths
+#' @export
+Math.datey_type <- function(x, ...) {
+  if (.Generic == "abs" && is_durationy(x)) return(durationy_from_clicks(abs(unclass(x))))
+
+  stop("Function `", .Generic, "` is not defined for `", class(x)[1L], "`.", call. = FALSE)
 }

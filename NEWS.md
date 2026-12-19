@@ -1,3 +1,45 @@
+# datey 0.2.1
+
+The annual grid and stored values are unchanged.
+
+Changes that may affect existing code:
+
+- `is.numeric()` is now `FALSE` for `datey`, `durationy` and `datey_interval`,
+  as it is for `Date`. Use `is_datey()` and `is_durationy()` to test for them,
+  and `as.numeric()` to convert to years. `cut()` with a `datey` or `durationy`
+  is now an error. Previously it was an error or gave NAs.
+- Only a value of the same type, or `NA`, can now be assigned to
+  elements of a `datey`, `durationy` or `datey_interval`, as in `x[1] <- value`.
+  Previously a number or a value of a different type was stored as if it were
+  clicks, so that `x[1] <- 2010` gave NA for a `datey` and `x[1] <- 5` gave
+  0.000014 years for a `durationy`.
+- `round()`, `floor()`, `sqrt()`, `cumsum()` and other functions in the `Math`
+  group are now errors for all three types. Previously their results were
+  clicks or could not be printed. `abs()` still works for a `durationy`, but is
+  now an error for a `datey`.
+
+Fixes:
+
+- `unique()`, `[[`, `as.list()` and `length(x) <- value` now keep the type
+  instead of giving the underlying values. This also fixes `lapply()`,
+  `sapply()`, `vapply()`, `factor()`, `table()`, `tapply()`, `split()` and
+  `aggregate()`.
+- `diff()` of a `datey` now gives durations instead of NAs.
+- `sort()` and `order()` of a `datey_interval` are now by start and then end.
+  Previously the order was meaningless.
+- `summary()` of a `datey` is no longer an error, and `summary()` of a
+  `durationy` no longer mixes years and clicks. Both give the minimum,
+  quartiles, mean, maximum and number of missing values, and work for columns
+  of a data frame.
+
+New features:
+
+- `sum()` of a `durationy` gives the total as a number of years.
+- A `durationy` divided by a `durationy` gives a number.
+- `format()` and `print()` for `datey` and `datey_interval` have a new argument
+  `day_fraction_digits`, which rounds the day fraction to 1 to 4 decimal places.
+
+
 # datey 0.2.0
 
 This version changes the annual grid, so results differ from 0.1.3 and stored
