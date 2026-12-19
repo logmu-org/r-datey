@@ -2,6 +2,8 @@
 
 ## datey 0.2.0
 
+CRAN release: 2026-12-15
+
 This version changes the annual grid, so results differ from 0.1.3 and
 stored `datey` and `durationy` values from earlier versions are not
 compatible.

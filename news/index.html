@@ -38,11 +38,11 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.svg" class="logo" alt=""><h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/logmu-org/r-datey/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/logmu-org/r-datey/blob/v0.2.0/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.2.0" id="datey-020">datey 0.2.0<a class="anchor" aria-label="anchor" href="#datey-020"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.2.0" id="datey-020">datey 0.2.0<a class="anchor" aria-label="anchor" href="#datey-020"></a></h2><p class="text-muted">CRAN release: 2026-12-15</p>
 <p>This version changes the annual grid, so results differ from 0.1.3 and stored <code>datey</code> and <code>durationy</code> values from earlier versions are not compatible.</p>
 <ul><li>The annual grid now has the same layout in every year. Each day is 960 clicks except 29 February, which is 240 clicks, i.e. a quarter of the length of the other days. A year is 350,640 clicks, i.e. 365.25 days. Previously a year was 534,360 clicks and each day was 1/365 or 1/366 of its calendar year.</li>
 <li>Adding a whole number of years to a <code>datey</code> now always gives the same month, day and day fraction in another year, so anniversaries, ages and comparisons of periods between years are exact. <code><a href="../reference/is_xxx_day.html">is_start_day()</a></code> and <code><a href="../reference/is_xxx_day.html">is_mid_day()</a></code> are preserved when whole years are added.</li>
