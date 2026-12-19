@@ -19,6 +19,7 @@
 <url><loc>https://r-datey.logmu.org/reference/datey.html</loc></url>
 <url><loc>https://r-datey.logmu.org/reference/datey_components.html</loc></url>
 <url><loc>https://r-datey.logmu.org/reference/datey_interval.html</loc></url>
+<url><loc>https://r-datey.logmu.org/reference/diff.html</loc></url>
 <url><loc>https://r-datey.logmu.org/reference/durationy.html</loc></url>
 <url><loc>https://r-datey.logmu.org/reference/index.html</loc></url>
 <url><loc>https://r-datey.logmu.org/reference/integer_constants.html</loc></url>
@@ -29,14 +30,17 @@
 <url><loc>https://r-datey.logmu.org/reference/is_leap_year.html</loc></url>
 <url><loc>https://r-datey.logmu.org/reference/is_type.html</loc></url>
 <url><loc>https://r-datey.logmu.org/reference/is_xxx_day.html</loc></url>
+<url><loc>https://r-datey.logmu.org/reference/maths.html</loc></url>
 <url><loc>https://r-datey.logmu.org/reference/max_min.html</loc></url>
 <url><loc>https://r-datey.logmu.org/reference/mean.html</loc></url>
 <url><loc>https://r-datey.logmu.org/reference/ops.html</loc></url>
 <url><loc>https://r-datey.logmu.org/reference/replicate.html</loc></url>
 <url><loc>https://r-datey.logmu.org/reference/seq.html</loc></url>
 <url><loc>https://r-datey.logmu.org/reference/subset.html</loc></url>
+<url><loc>https://r-datey.logmu.org/reference/summary.html</loc></url>
 <url><loc>https://r-datey.logmu.org/reference/text_from_datey.html</loc></url>
 <url><loc>https://r-datey.logmu.org/reference/text_from_datey_interval.html</loc></url>
 <url><loc>https://r-datey.logmu.org/reference/text_from_durationy.html</loc></url>
+<url><loc>https://r-datey.logmu.org/reference/unique.html</loc></url>
 </urlset>
 

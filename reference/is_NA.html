@@ -23,7 +23,8 @@ Throughout the datey package, NA will cause an error when used where
 a datey, durationy or datey_interval is expected.
 This is because its type is logical and potentially indicates user
 error. If you want an NA value with a datey system type, use one of NA_datey_, NA_durationy_
-or NA_datey_interval_."><meta property="og:description" content="Valid datey system ranges:
+or NA_datey_interval_. The exception is that NA can be assigned to
+elements of an existing vector, e.g. x[1] &amp;lt;- NA."><meta property="og:description" content="Valid datey system ranges:
 Valid dates are from the start of 1000 to the start of 3000.
 Valid durations are 2000 years or less in magnitude.
 
@@ -47,7 +48,8 @@ Throughout the datey package, NA will cause an error when used where
 a datey, durationy or datey_interval is expected.
 This is because its type is logical and potentially indicates user
 error. If you want an NA value with a datey system type, use one of NA_datey_, NA_durationy_
-or NA_datey_interval_."><meta property="og:image" content="https://r-datey.logmu.org/logo.svg"><link rel="preload" href="/fonts/Lisnoti-woff2/Lisnoti-Regular-latin.woff2" as="font" type="font/woff2" crossorigin></head><body>
+or NA_datey_interval_. The exception is that NA can be assigned to
+elements of an existing vector, e.g. x[1] &amp;lt;- NA."><meta property="og:image" content="https://r-datey.logmu.org/logo.svg"><link rel="preload" href="/fonts/Lisnoti-woff2/Lisnoti-Regular-latin.woff2" as="font" type="font/woff2" crossorigin></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -55,7 +57,7 @@ or NA_datey_interval_."><meta property="og:image" content="https://r-datey.logmu
 
     <a class="navbar-brand me-2" href="../index.html">datey</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -86,7 +88,7 @@ or NA_datey_interval_."><meta property="og:image" content="https://r-datey.logmu
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.svg" class="logo" alt=""><h1>Whether <code>datey</code>, <code>durationy</code> or <code>datey_interval</code> are NA</h1>
-      <small class="dont-index">Source: <a href="https://github.com/logmu-org/r-datey/blob/v0.2.0/R/datey.R" class="external-link"><code>R/datey.R</code></a>, <a href="https://github.com/logmu-org/r-datey/blob/v0.2.0/R/datey_interval.R" class="external-link"><code>R/datey_interval.R</code></a>, <a href="https://github.com/logmu-org/r-datey/blob/v0.2.0/R/durationy.R" class="external-link"><code>R/durationy.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/logmu-org/r-datey/blob/main/R/datey.R" class="external-link"><code>R/datey.R</code></a>, <a href="https://github.com/logmu-org/r-datey/blob/main/R/datey_interval.R" class="external-link"><code>R/datey_interval.R</code></a>, <a href="https://github.com/logmu-org/r-datey/blob/main/R/durationy.R" class="external-link"><code>R/durationy.R</code></a></small>
       <div class="d-none name"><code>is_NA.Rd</code></div>
     </div>
 
@@ -109,7 +111,8 @@ calculations are <em>not</em> required to check for NAs.</p>
 a <code>datey</code>, <code>durationy</code> or <code>datey_interval</code> is expected.
 This is because its type is <code>logical</code> and potentially indicates user
 error. If you want an NA value with a <strong>datey</strong> system type, use one of <code>NA_datey_</code>, <code>NA_durationy_</code>
-or <code>NA_datey_interval_</code>.</p>
+or <code>NA_datey_interval_</code>. The exception is that <code>NA</code> can be assigned to
+elements of an existing vector, e.g. <code>x[1] &lt;- NA</code>.</p>
     </div>
 
     <div class="section level2">

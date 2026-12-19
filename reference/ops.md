@@ -16,6 +16,7 @@ and `datey_interval` only operands, and their meaning:
 | `datey` | `+` `-` | `durationy` | `datey` | A date offset by a duration |
 | `durationy` | `+` | `datey` | `datey` | A date offset by a duration |
 | `durationy` | `+` `-` | `durationy` | `durationy` | Duration addition and subtraction |
+| `durationy` | `/` | `durationy` | `double` | Ratio of two durations |
 | `datey` | `%to%` | `datey` | `datey_interval` | Create a date interval – syntactic sugar for [`datey_interval()`](https://r-datey.logmu.org/reference/datey_interval.md) |
 | `datey_interval` | `%includes%` | `datey` | `logical` | Whether an interval includes a date – syntactic sugar for [`interval_includes()`](https://r-datey.logmu.org/reference/interval_includes.md) |
 | `datey_interval` | `&` | `datey_interval` | `datey_interval` | Intersection of two date intervals – `NA_datey_interval_` if the intervals are disjoint and non-adjacent |
@@ -50,7 +51,9 @@ Throughout the **datey** package, `NA` will cause an error when used
 where a `datey`, `durationy` or `datey_interval` is expected. This is
 because its type is `logical` and potentially indicates user error. If
 you want an NA value with a **datey** system type, use one of
-`NA_datey_`, `NA_durationy_` or `NA_datey_interval_`.
+`NA_datey_`, `NA_durationy_` or `NA_datey_interval_`. The exception is
+that `NA` can be assigned to elements of an existing vector, e.g.
+`x[1] <- NA`.
 
 ## Usage
 
@@ -76,6 +79,8 @@ See above table. In essence
 - subtracting two `datey`s results in a `durationy`,
 
 - comparing two `T`s results in a logical,
+
+- dividing one `durationy` by another results in a number,
 
 - adding or subtracting a `durationy` to or from a `T` results in a `T`,
   and
@@ -116,6 +121,8 @@ t_2001 - d_0.5  # `datey` - `durationy` is a `datey`
 #> [1] 2000-07-02.375
 t_2000 + 0.5    # Arithmetic with numerics results in a double
 #> [1] 2000.5
+d_0.5 / durationy(2) # `durationy` / `durationy` is a number
+#> [1] 0.25
 d_0.5 + d_0.5   # `durationy` + `durationy` is a `durationy`
 #> [1] 1 yr
 d_0.5 + 0.5     # Arithmetic with numerics results in a double

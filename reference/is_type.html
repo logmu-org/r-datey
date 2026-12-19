@@ -4,12 +4,18 @@ is_datey() tests whether an object is a datey.
 is_durationy() tests whether an object is a durationy.
 is_datey_interval() tests whether an object is a datey_interval.
 
-"><meta property="og:description" content="These methods will always return a scalar logical TRUE or FALSE:
+
+is.numeric() is FALSE for all three types, as it is for Date, because
+their underlying values are not years and should not be used as numbers.
+Use as.numeric() to convert a datey or durationy to years."><meta property="og:description" content="These methods will always return a scalar logical TRUE or FALSE:
 is_datey() tests whether an object is a datey.
 is_durationy() tests whether an object is a durationy.
 is_datey_interval() tests whether an object is a datey_interval.
 
-"><meta property="og:image" content="https://r-datey.logmu.org/logo.svg"><link rel="preload" href="/fonts/Lisnoti-woff2/Lisnoti-Regular-latin.woff2" as="font" type="font/woff2" crossorigin></head><body>
+
+is.numeric() is FALSE for all three types, as it is for Date, because
+their underlying values are not years and should not be used as numbers.
+Use as.numeric() to convert a datey or durationy to years."><meta property="og:image" content="https://r-datey.logmu.org/logo.svg"><link rel="preload" href="/fonts/Lisnoti-woff2/Lisnoti-Regular-latin.woff2" as="font" type="font/woff2" crossorigin></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -17,7 +23,7 @@ is_datey_interval() tests whether an object is a datey_interval.
 
     <a class="navbar-brand me-2" href="../index.html">datey</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -48,7 +54,7 @@ is_datey_interval() tests whether an object is a datey_interval.
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.svg" class="logo" alt=""><h1>Is <code>x</code> a <code>datey</code>, <code>durationy</code> or <code>datey_interval</code>?</h1>
-      <small class="dont-index">Source: <a href="https://github.com/logmu-org/r-datey/blob/v0.2.0/R/datey.R" class="external-link"><code>R/datey.R</code></a>, <a href="https://github.com/logmu-org/r-datey/blob/v0.2.0/R/datey_interval.R" class="external-link"><code>R/datey_interval.R</code></a>, <a href="https://github.com/logmu-org/r-datey/blob/v0.2.0/R/durationy.R" class="external-link"><code>R/durationy.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/logmu-org/r-datey/blob/main/R/datey.R" class="external-link"><code>R/datey.R</code></a>, <a href="https://github.com/logmu-org/r-datey/blob/main/R/datey_interval.R" class="external-link"><code>R/datey_interval.R</code></a>, <a href="https://github.com/logmu-org/r-datey/blob/main/R/durationy.R" class="external-link"><code>R/durationy.R</code></a></small>
       <div class="d-none name"><code>is_type.Rd</code></div>
     </div>
 
@@ -56,11 +62,17 @@ is_datey_interval() tests whether an object is a datey_interval.
     <p>These methods will always return a scalar logical <code>TRUE</code> or <code>FALSE</code>:</p><ul><li><p><code>is_datey()</code> tests whether an object is a <code>datey</code>.</p></li>
 <li><p><code>is_durationy()</code> tests whether an object is a <code>durationy</code>.</p></li>
 <li><p><code>is_datey_interval()</code> tests whether an object is a <code>datey_interval</code>.</p></li>
-</ul></div>
+</ul><p><code><a href="https://rdrr.io/r/base/numeric.html" class="external-link">is.numeric()</a></code> is <code>FALSE</code> for all three types, as it is for <code>Date</code>, because
+their underlying values are not years and should not be used as numbers.
+Use <code><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric()</a></code> to convert a <code>datey</code> or <code>durationy</code> to years.</p>
+    </div>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">is_datey</span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'datey_type'</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">is.numeric</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">is_datey_interval</span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
 <span></span>
@@ -92,6 +104,8 @@ Always <code>FALSE</code> or <code>TRUE</code>; never <code>NULL</code> or <code
 <span class="r-in"><span><span class="fu">is_datey</span><span class="op">(</span><span class="cn">NULL</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] FALSE</span>
 <span class="r-in"><span><span class="fu">is_datey</span><span class="op">(</span><span class="cn">NA</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] FALSE</span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">is.numeric</a></span><span class="op">(</span><span class="va">t</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] FALSE</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="durationy.html">durationy</a></span><span class="op">(</span><span class="fl">0</span><span class="op">:</span><span class="fl">2</span><span class="op">)</span></span></span>

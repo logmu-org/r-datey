@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">datey</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -38,9 +38,34 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.svg" class="logo" alt=""><h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/logmu-org/r-datey/blob/v0.2.0/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/logmu-org/r-datey/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.2.1" id="datey-021">datey 0.2.1<a class="anchor" aria-label="anchor" href="#datey-021"></a></h2>
+<p>The annual grid and stored values are unchanged.</p>
+<p>Changes that may affect existing code:</p>
+<ul><li>
+<code><a href="https://rdrr.io/r/base/numeric.html" class="external-link">is.numeric()</a></code> is now <code>FALSE</code> for <code>datey</code>, <code>durationy</code> and <code>datey_interval</code>, as it is for <code>Date</code>. Use <code><a href="../reference/is_type.html">is_datey()</a></code> and <code><a href="../reference/is_type.html">is_durationy()</a></code> to test for them, and <code><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric()</a></code> to convert to years. <code><a href="https://rdrr.io/r/base/cut.html" class="external-link">cut()</a></code> with a <code>datey</code> or <code>durationy</code> is now an error. Previously it was an error or gave NAs.</li>
+<li>Only a value of the same type, or <code>NA</code>, can now be assigned to elements of a <code>datey</code>, <code>durationy</code> or <code>datey_interval</code>, as in <code>x[1] &lt;- value</code>. Previously a number or a value of a different type was stored as if it were clicks, so that <code>x[1] &lt;- 2010</code> gave NA for a <code>datey</code> and <code>x[1] &lt;- 5</code> gave 0.000014 years for a <code>durationy</code>.</li>
+<li>
+<code><a href="https://rdrr.io/r/base/Round.html" class="external-link">round()</a></code>, <code><a href="https://rdrr.io/r/base/Round.html" class="external-link">floor()</a></code>, <code><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt()</a></code>, <code><a href="https://rdrr.io/r/base/cumsum.html" class="external-link">cumsum()</a></code> and other functions in the <code>Math</code> group are now errors for all three types. Previously their results were clicks or could not be printed. <code><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs()</a></code> still works for a <code>durationy</code>, but is now an error for a <code>datey</code>.</li>
+</ul><p>Fixes:</p>
+<ul><li>
+<code><a href="../reference/unique.html">unique()</a></code>, <code>[[</code>, <code><a href="https://rdrr.io/r/base/list.html" class="external-link">as.list()</a></code> and <code>length(x) &lt;- value</code> now keep the type instead of giving the underlying values. This also fixes <code><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply()</a></code>, <code><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply()</a></code>, <code><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply()</a></code>, <code><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor()</a></code>, <code><a href="https://rdrr.io/r/base/table.html" class="external-link">table()</a></code>, <code><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply()</a></code>, <code><a href="https://rdrr.io/r/base/split.html" class="external-link">split()</a></code> and <code><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate()</a></code>.</li>
+<li>
+<code><a href="../reference/diff.html">diff()</a></code> of a <code>datey</code> now gives durations instead of NAs.</li>
+<li>
+<code><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort()</a></code> and <code><a href="https://rdrr.io/r/base/order.html" class="external-link">order()</a></code> of a <code>datey_interval</code> are now by start and then end. Previously the order was meaningless.</li>
+<li>
+<code><a href="../reference/summary.html">summary()</a></code> of a <code>datey</code> is no longer an error, and <code><a href="../reference/summary.html">summary()</a></code> of a <code>durationy</code> no longer mixes years and clicks. Both give the minimum, quartiles, mean, maximum and number of missing values, and work for columns of a data frame.</li>
+</ul><p>New features:</p>
+<ul><li>
+<code><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum()</a></code> of a <code>durationy</code> gives the total as a number of years.</li>
+<li>A <code>durationy</code> divided by a <code>durationy</code> gives a number.</li>
+<li>
+<code><a href="https://rdrr.io/r/base/format.html" class="external-link">format()</a></code> and <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> for <code>datey</code> and <code>datey_interval</code> have a new argument <code>day_fraction_digits</code>, which rounds the day fraction to 1 to 4 decimal places.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.0" id="datey-020">datey 0.2.0<a class="anchor" aria-label="anchor" href="#datey-020"></a></h2><p class="text-muted">CRAN release: 2026-12-15</p>
 <p>This version changes the annual grid, so results differ from 0.1.3 and stored <code>datey</code> and <code>durationy</code> values from earlier versions are not compatible.</p>

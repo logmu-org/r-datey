@@ -282,6 +282,7 @@ complement arithmetic.
 | Date offset by a duration | `durationy` | `+` | `datey` | `datey` |
 | Order relation for durations | `durationy` | = ≠ \< \> ≤ ≥ | `durationy` | Boolean |
 | Duration addition and subtraction | `durationy` | \+ − | `durationy` | `durationy` |
+| Ratio of durations | `durationy` | ÷ | `durationy` | `double` |
 
 The unary plus (+) and minus (negation or −) operators are defined for a
 `durationy`:

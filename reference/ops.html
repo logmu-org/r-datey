@@ -10,6 +10,7 @@ datey-dateydurationyDuration between two dates
 datey+ -durationydateyA date offset by a duration
 durationy+dateydateyA date offset by a duration
 durationy+ -durationydurationyDuration addition and subtraction
+durationy/durationydoubleRatio of two durations
 datey%to%dateydatey_intervalCreate a date interval – syntactic sugar for datey_interval()
 datey_interval%includes%dateylogicalWhether an interval includes a date – syntactic sugar for interval_includes()
 datey_interval&amp;amp;datey_intervaldatey_intervalIntersection of two date intervals – NA_datey_interval_ if the intervals are disjoint and non-adjacent
@@ -37,7 +38,8 @@ Throughout the datey package, NA will cause an error when used where
 a datey, durationy or datey_interval is expected.
 This is because its type is logical and potentially indicates user
 error. If you want an NA value with a datey system type, use one of NA_datey_, NA_durationy_
-or NA_datey_interval_."><meta property="og:description" content="The unary - operator can be applied to a durationy to change its sign.
+or NA_datey_interval_. The exception is that NA can be assigned to
+elements of an existing vector, e.g. x[1] &amp;lt;- NA."><meta property="og:description" content="The unary - operator can be applied to a durationy to change its sign.
 The following are the available binary operations on datey,durationy and
 datey_interval only operands, and their meaning:
 LeftOperatorsRightResultNotes
@@ -48,6 +50,7 @@ datey-dateydurationyDuration between two dates
 datey+ -durationydateyA date offset by a duration
 durationy+dateydateyA date offset by a duration
 durationy+ -durationydurationyDuration addition and subtraction
+durationy/durationydoubleRatio of two durations
 datey%to%dateydatey_intervalCreate a date interval – syntactic sugar for datey_interval()
 datey_interval%includes%dateylogicalWhether an interval includes a date – syntactic sugar for interval_includes()
 datey_interval&amp;amp;datey_intervaldatey_intervalIntersection of two date intervals – NA_datey_interval_ if the intervals are disjoint and non-adjacent
@@ -75,7 +78,8 @@ Throughout the datey package, NA will cause an error when used where
 a datey, durationy or datey_interval is expected.
 This is because its type is logical and potentially indicates user
 error. If you want an NA value with a datey system type, use one of NA_datey_, NA_durationy_
-or NA_datey_interval_."><meta property="og:image" content="https://r-datey.logmu.org/logo.svg"><link rel="preload" href="/fonts/Lisnoti-woff2/Lisnoti-Regular-latin.woff2" as="font" type="font/woff2" crossorigin></head><body>
+or NA_datey_interval_. The exception is that NA can be assigned to
+elements of an existing vector, e.g. x[1] &amp;lt;- NA."><meta property="og:image" content="https://r-datey.logmu.org/logo.svg"><link rel="preload" href="/fonts/Lisnoti-woff2/Lisnoti-Regular-latin.woff2" as="font" type="font/woff2" crossorigin></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -83,7 +87,7 @@ or NA_datey_interval_."><meta property="og:image" content="https://r-datey.logmu
 
     <a class="navbar-brand me-2" href="../index.html">datey</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -114,14 +118,14 @@ or NA_datey_interval_."><meta property="og:image" content="https://r-datey.logmu
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.svg" class="logo" alt=""><h1>Operators for <code>datey</code>, <code>durationy</code> and <code>datey_interval</code></h1>
-      <small class="dont-index">Source: <a href="https://github.com/logmu-org/r-datey/blob/v0.2.0/R/ops.R" class="external-link"><code>R/ops.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/logmu-org/r-datey/blob/main/R/ops.R" class="external-link"><code>R/ops.R</code></a></small>
       <div class="d-none name"><code>ops.Rd</code></div>
     </div>
 
     <div class="ref-description section level2">
     <p>The unary <code>-</code> operator can be applied to a <code>durationy</code> to change its sign.</p>
 <p>The following are the available binary operations on <code>datey</code>,<code>durationy</code> and
-<code>datey_interval</code> only operands, and their meaning:</p><table class="table table"><tr><td>Left</td><td>Operators</td><td>Right</td><td>Result</td><td>Notes</td></tr><tr><td><code>datey</code></td><td><code>==</code> <code>!=</code> <code>&lt;</code> <code>&lt;=</code> <code>&gt;</code> <code>&gt;=</code></td><td><code>datey</code></td><td>logical</td><td>Comparisons for dates</td></tr><tr><td><code>durationy</code></td><td><code>==</code> <code>!=</code> <code>&lt;</code> <code>&lt;=</code> <code>&gt;</code> <code>&gt;=</code></td><td><code>durationy</code></td><td><code>logical</code></td><td>Comparisons for durations</td></tr><tr><td><code>datey_interval</code></td><td><code>==</code> <code>!=</code></td><td><code>datey_interval</code></td><td><code>logical</code></td><td>Equality for date intervals</td></tr><tr><td><code>datey</code></td><td><code>-</code></td><td><code>datey</code></td><td><code>durationy</code></td><td>Duration between two dates</td></tr><tr><td><code>datey</code></td><td><code>+</code> <code>-</code></td><td><code>durationy</code></td><td><code>datey</code></td><td>A date offset by a duration</td></tr><tr><td><code>durationy</code></td><td><code>+</code></td><td><code>datey</code></td><td><code>datey</code></td><td>A date offset by a duration</td></tr><tr><td><code>durationy</code></td><td><code>+</code> <code>-</code></td><td><code>durationy</code></td><td><code>durationy</code></td><td>Duration addition and subtraction</td></tr><tr><td><code>datey</code></td><td><code>%to%</code></td><td><code>datey</code></td><td><code>datey_interval</code></td><td>Create a date interval – syntactic sugar for <code><a href="datey_interval.html">datey_interval()</a></code></td></tr><tr><td><code>datey_interval</code></td><td><code>%includes%</code></td><td><code>datey</code></td><td><code>logical</code></td><td>Whether an interval includes a date – syntactic sugar for <code><a href="interval_includes.html">interval_includes()</a></code></td></tr><tr><td><code>datey_interval</code></td><td><code>&amp;</code></td><td><code>datey_interval</code></td><td><code>datey_interval</code></td><td>Intersection of two date intervals – <code>NA_datey_interval_</code> if the intervals are disjoint and non-adjacent</td></tr></table><p><code>datey</code>s and <code>durationy</code>s can also be mixed with numeric operands, in which case
+<code>datey_interval</code> only operands, and their meaning:</p><table class="table table"><tr><td>Left</td><td>Operators</td><td>Right</td><td>Result</td><td>Notes</td></tr><tr><td><code>datey</code></td><td><code>==</code> <code>!=</code> <code>&lt;</code> <code>&lt;=</code> <code>&gt;</code> <code>&gt;=</code></td><td><code>datey</code></td><td>logical</td><td>Comparisons for dates</td></tr><tr><td><code>durationy</code></td><td><code>==</code> <code>!=</code> <code>&lt;</code> <code>&lt;=</code> <code>&gt;</code> <code>&gt;=</code></td><td><code>durationy</code></td><td><code>logical</code></td><td>Comparisons for durations</td></tr><tr><td><code>datey_interval</code></td><td><code>==</code> <code>!=</code></td><td><code>datey_interval</code></td><td><code>logical</code></td><td>Equality for date intervals</td></tr><tr><td><code>datey</code></td><td><code>-</code></td><td><code>datey</code></td><td><code>durationy</code></td><td>Duration between two dates</td></tr><tr><td><code>datey</code></td><td><code>+</code> <code>-</code></td><td><code>durationy</code></td><td><code>datey</code></td><td>A date offset by a duration</td></tr><tr><td><code>durationy</code></td><td><code>+</code></td><td><code>datey</code></td><td><code>datey</code></td><td>A date offset by a duration</td></tr><tr><td><code>durationy</code></td><td><code>+</code> <code>-</code></td><td><code>durationy</code></td><td><code>durationy</code></td><td>Duration addition and subtraction</td></tr><tr><td><code>durationy</code></td><td><code>/</code></td><td><code>durationy</code></td><td><code>double</code></td><td>Ratio of two durations</td></tr><tr><td><code>datey</code></td><td><code>%to%</code></td><td><code>datey</code></td><td><code>datey_interval</code></td><td>Create a date interval – syntactic sugar for <code><a href="datey_interval.html">datey_interval()</a></code></td></tr><tr><td><code>datey_interval</code></td><td><code>%includes%</code></td><td><code>datey</code></td><td><code>logical</code></td><td>Whether an interval includes a date – syntactic sugar for <code><a href="interval_includes.html">interval_includes()</a></code></td></tr><tr><td><code>datey_interval</code></td><td><code>&amp;</code></td><td><code>datey_interval</code></td><td><code>datey_interval</code></td><td>Intersection of two date intervals – <code>NA_datey_interval_</code> if the intervals are disjoint and non-adjacent</td></tr></table><p><code>datey</code>s and <code>durationy</code>s can also be mixed with numeric operands, in which case
 the <code>datey</code> or <code>durationy</code> is first converted to years, The following
 operations are implemented</p><ul><li><p>Comparison, i.e. a <code>datey</code> or <code>durationy</code> <code>==</code> <code>!=</code> <code>&lt;</code> <code>&lt;=</code> <code>&gt;</code> <code>&gt;=</code> numeric or vice versa. Result is <code>logical</code>.</p></li>
 <li><p><code>datey</code> addition and subtraction, i.e. a <code>datey</code> <code>+</code> <code>-</code> a numeric or vice versa. Result is <code>double</code>.</p></li>
@@ -138,7 +142,8 @@ Otherwise it is <code>NA_datey_interval_</code>. You can test whether intervals
 a <code>datey</code>, <code>durationy</code> or <code>datey_interval</code> is expected.
 This is because its type is <code>logical</code> and potentially indicates user
 error. If you want an NA value with a <strong>datey</strong> system type, use one of <code>NA_datey_</code>, <code>NA_durationy_</code>
-or <code>NA_datey_interval_</code>.</p>
+or <code>NA_datey_interval_</code>. The exception is that <code>NA</code> can be assigned to
+elements of an existing vector, e.g. <code>x[1] &lt;- NA</code>.</p>
     </div>
 
     <div class="section level2">
@@ -163,6 +168,7 @@ or <code>NA_datey_interval_</code>.</p>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>See above table. In essence</p><ul><li><p>subtracting two <code>datey</code>s results in a <code>durationy</code>,</p></li>
 <li><p>comparing two <code>T</code>s results in a logical,</p></li>
+<li><p>dividing one <code>durationy</code> by another results in a number,</p></li>
 <li><p>adding or subtracting a <code>durationy</code> to or from a <code>T</code> results in a
 <code>T</code>, and</p></li>
 <li><p>mixing <code>durationy</code> and <code>datey</code> with numeric operands first converts
@@ -197,6 +203,8 @@ evaluation,</p></li>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2000-07-02.375</span>
 <span class="r-in"><span><span class="va">t_2000</span> <span class="op">+</span> <span class="fl">0.5</span>    <span class="co"># Arithmetic with numerics results in a double</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2000.5</span>
+<span class="r-in"><span><span class="va">d_0.5</span> <span class="op">/</span> <span class="fu"><a href="durationy.html">durationy</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="co"># `durationy` / `durationy` is a number</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.25</span>
 <span class="r-in"><span><span class="va">d_0.5</span> <span class="op">+</span> <span class="va">d_0.5</span>   <span class="co"># `durationy` + `durationy` is a `durationy`</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1 yr</span>
 <span class="r-in"><span><span class="va">d_0.5</span> <span class="op">+</span> <span class="fl">0.5</span>     <span class="co"># Arithmetic with numerics results in a double</span></span></span>

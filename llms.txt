@@ -163,9 +163,29 @@ open an issue in this GitHub repo.
   [`` `[<-`( ``*`<datey>`*`)`](https://r-datey.logmu.org/reference/subset.md)
   [`` `[<-`( ``*`<durationy>`*`)`](https://r-datey.logmu.org/reference/subset.md)
   [`` `[<-`( ``*`<datey_interval>`*`)`](https://r-datey.logmu.org/reference/subset.md)
+  [`` `[[`( ``*`<datey>`*`)`](https://r-datey.logmu.org/reference/subset.md)
+  [`` `[[`( ``*`<durationy>`*`)`](https://r-datey.logmu.org/reference/subset.md)
+  [`` `[[`( ``*`<datey_interval>`*`)`](https://r-datey.logmu.org/reference/subset.md)
+  [`` `[[<-`( ``*`<datey>`*`)`](https://r-datey.logmu.org/reference/subset.md)
+  [`` `[[<-`( ``*`<durationy>`*`)`](https://r-datey.logmu.org/reference/subset.md)
+  [`` `[[<-`( ``*`<datey_interval>`*`)`](https://r-datey.logmu.org/reference/subset.md)
+  [`` `length<-`( ``*`<datey>`*`)`](https://r-datey.logmu.org/reference/subset.md)
+  [`` `length<-`( ``*`<durationy>`*`)`](https://r-datey.logmu.org/reference/subset.md)
+  [`` `length<-`( ``*`<datey_interval>`*`)`](https://r-datey.logmu.org/reference/subset.md)
+  [`as.list(`*`<datey>`*`)`](https://r-datey.logmu.org/reference/subset.md)
+  [`as.list(`*`<durationy>`*`)`](https://r-datey.logmu.org/reference/subset.md)
+  [`as.list(`*`<datey_interval>`*`)`](https://r-datey.logmu.org/reference/subset.md)
   :
 
   Subset `datey`, `durationy` or `datey_interval` vectors
+
+- [`unique(`*`<datey>`*`)`](https://r-datey.logmu.org/reference/unique.md)
+  [`unique(`*`<durationy>`*`)`](https://r-datey.logmu.org/reference/unique.md)
+  [`unique(`*`<datey_interval>`*`)`](https://r-datey.logmu.org/reference/unique.md)
+  [`xtfrm(`*`<datey>`*`)`](https://r-datey.logmu.org/reference/unique.md)
+  [`xtfrm(`*`<durationy>`*`)`](https://r-datey.logmu.org/reference/unique.md)
+  [`xtfrm(`*`<datey_interval>`*`)`](https://r-datey.logmu.org/reference/unique.md)
+  : Unique values and sort order
 
 - [`rep(`*`<datey>`*`)`](https://r-datey.logmu.org/reference/replicate.md)
   [`rep(`*`<durationy>`*`)`](https://r-datey.logmu.org/reference/replicate.md)
@@ -183,6 +203,7 @@ open an issue in this GitHub repo.
   Get year, month, day or day_fraction breakdown of a `datey`
 
 - [`is_datey()`](https://r-datey.logmu.org/reference/is_type.md)
+  [`is.numeric(`*`<datey_type>`*`)`](https://r-datey.logmu.org/reference/is_type.md)
   [`is_datey_interval()`](https://r-datey.logmu.org/reference/is_type.md)
   [`is_durationy()`](https://r-datey.logmu.org/reference/is_type.md) :
 
@@ -226,6 +247,13 @@ open an issue in this GitHub repo.
 
   Operators for `datey`, `durationy` and `datey_interval`
 
+- [`diff(`*`<datey>`*`)`](https://r-datey.logmu.org/reference/diff.md)
+  [`diff(`*`<durationy>`*`)`](https://r-datey.logmu.org/reference/diff.md)
+  : Differences between successive elements
+
+- [`Math(`*`<datey_type>`*`)`](https://r-datey.logmu.org/reference/maths.md)
+  : Mathematical functions
+
 - [`mean(`*`<datey_interval>`*`)`](https://r-datey.logmu.org/reference/mean.md)
   [`mean(`*`<datey>`*`)`](https://r-datey.logmu.org/reference/mean.md)
   [`mean(`*`<durationy>`*`)`](https://r-datey.logmu.org/reference/mean.md)
@@ -238,7 +266,15 @@ open an issue in this GitHub repo.
   [`Summary(`*`<durationy>`*`)`](https://r-datey.logmu.org/reference/max_min.md)
   :
 
-  Minimum, maximum or range of `datey` or `durationy`
+  Minimum, maximum, range or sum of `datey` or `durationy`
+
+- [`summary(`*`<datey>`*`)`](https://r-datey.logmu.org/reference/summary.md)
+  [`summary(`*`<durationy>`*`)`](https://r-datey.logmu.org/reference/summary.md)
+  [`format(`*`<summary_datey>`*`)`](https://r-datey.logmu.org/reference/summary.md)
+  [`print(`*`<summary_datey>`*`)`](https://r-datey.logmu.org/reference/summary.md)
+  :
+
+  Summarise a `datey` or `durationy`
 
 ## `datey_interval`
 

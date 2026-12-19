@@ -8,10 +8,19 @@ These methods will always return a scalar logical `TRUE` or `FALSE`:
 
 - `is_datey_interval()` tests whether an object is a `datey_interval`.
 
+[`is.numeric()`](https://rdrr.io/r/base/numeric.html) is `FALSE` for all
+three types, as it is for `Date`, because their underlying values are
+not years and should not be used as numbers. Use
+[`as.numeric()`](https://rdrr.io/r/base/numeric.html) to convert a
+`datey` or `durationy` to years.
+
 ## Usage
 
 ``` r
 is_datey(x)
+
+# S3 method for class 'datey_type'
+is.numeric(x)
 
 is_datey_interval(x)
 
@@ -41,6 +50,8 @@ is_datey(t)
 is_datey(NULL)
 #> [1] FALSE
 is_datey(NA)
+#> [1] FALSE
+is.numeric(t)
 #> [1] FALSE
 
 d <- durationy(0:2)

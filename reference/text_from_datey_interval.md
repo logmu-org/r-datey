@@ -10,6 +10,13 @@ are printed either as
 If `include_day_fraction` is `TRUE` then `[.F...]` is included even if
 it is 0 (i.e. `.0`).
 
+If `day_fraction_digits` is provided then the day fraction is rounded to
+that number of decimal places, with trailing zeros kept and exact ties
+going to the even digit. A fraction that rounds up to 1 is shown as the
+start of the next day on the annual grid, which after 28 February is
+29 February in every year. Rounded text does not in general convert back
+to the same value.
+
 ## Usage
 
 ``` r
@@ -17,10 +24,16 @@ it is 0 (i.e. `.0`).
 as.character(x, ...)
 
 # S3 method for class 'datey_interval'
-format(x, include_day_fraction = TRUE, ...)
+format(x, include_day_fraction = TRUE, day_fraction_digits = NULL, ...)
 
 # S3 method for class 'datey_interval'
-print(x, include_day_fraction = TRUE, max = NULL, ...)
+print(
+  x,
+  include_day_fraction = TRUE,
+  max = NULL,
+  day_fraction_digits = NULL,
+  ...
+)
 ```
 
 ## Arguments
@@ -36,6 +49,11 @@ print(x, include_day_fraction = TRUE, max = NULL, ...)
 - include_day_fraction:
 
   Whether to include the fractional day part. Defaults to `TRUE`.
+
+- day_fraction_digits:
+
+  The number of decimal places of the day fraction, from 1 to 4.
+  Defaults to `NULL`, meaning up to 4 places as needed.
 
 - max:
 

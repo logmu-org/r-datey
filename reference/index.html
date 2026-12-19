@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">datey</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -96,10 +96,17 @@
 
         <dt>
 
-          <code><a href="subset.html">`[`(<i>&lt;datey&gt;</i>)</a></code> <code><a href="subset.html">`[`(<i>&lt;durationy&gt;</i>)</a></code> <code><a href="subset.html">`[`(<i>&lt;datey_interval&gt;</i>)</a></code> <code><a href="subset.html">`[&lt;-`(<i>&lt;datey&gt;</i>)</a></code> <code><a href="subset.html">`[&lt;-`(<i>&lt;durationy&gt;</i>)</a></code> <code><a href="subset.html">`[&lt;-`(<i>&lt;datey_interval&gt;</i>)</a></code>
+          <code><a href="subset.html">`[`(<i>&lt;datey&gt;</i>)</a></code> <code><a href="subset.html">`[`(<i>&lt;durationy&gt;</i>)</a></code> <code><a href="subset.html">`[`(<i>&lt;datey_interval&gt;</i>)</a></code> <code><a href="subset.html">`[&lt;-`(<i>&lt;datey&gt;</i>)</a></code> <code><a href="subset.html">`[&lt;-`(<i>&lt;durationy&gt;</i>)</a></code> <code><a href="subset.html">`[&lt;-`(<i>&lt;datey_interval&gt;</i>)</a></code> <code><a href="subset.html">`[[`(<i>&lt;datey&gt;</i>)</a></code> <code><a href="subset.html">`[[`(<i>&lt;durationy&gt;</i>)</a></code> <code><a href="subset.html">`[[`(<i>&lt;datey_interval&gt;</i>)</a></code> <code><a href="subset.html">`[[&lt;-`(<i>&lt;datey&gt;</i>)</a></code> <code><a href="subset.html">`[[&lt;-`(<i>&lt;durationy&gt;</i>)</a></code> <code><a href="subset.html">`[[&lt;-`(<i>&lt;datey_interval&gt;</i>)</a></code> <code><a href="subset.html">`length&lt;-`(<i>&lt;datey&gt;</i>)</a></code> <code><a href="subset.html">`length&lt;-`(<i>&lt;durationy&gt;</i>)</a></code> <code><a href="subset.html">`length&lt;-`(<i>&lt;datey_interval&gt;</i>)</a></code> <code><a href="subset.html">as.list(<i>&lt;datey&gt;</i>)</a></code> <code><a href="subset.html">as.list(<i>&lt;durationy&gt;</i>)</a></code> <code><a href="subset.html">as.list(<i>&lt;datey_interval&gt;</i>)</a></code>
 
         </dt>
         <dd>Subset <code>datey</code>, <code>durationy</code> or <code>datey_interval</code> vectors</dd>
+
+        <dt>
+
+          <code><a href="unique.html">unique(<i>&lt;datey&gt;</i>)</a></code> <code><a href="unique.html">unique(<i>&lt;durationy&gt;</i>)</a></code> <code><a href="unique.html">unique(<i>&lt;datey_interval&gt;</i>)</a></code> <code><a href="unique.html">xtfrm(<i>&lt;datey&gt;</i>)</a></code> <code><a href="unique.html">xtfrm(<i>&lt;durationy&gt;</i>)</a></code> <code><a href="unique.html">xtfrm(<i>&lt;datey_interval&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Unique values and sort order</dd>
 
         <dt>
 
@@ -126,7 +133,7 @@
 
         <dt>
 
-          <code><a href="is_type.html">is_datey()</a></code> <code><a href="is_type.html">is_datey_interval()</a></code> <code><a href="is_type.html">is_durationy()</a></code>
+          <code><a href="is_type.html">is_datey()</a></code> <code><a href="is_type.html">is.numeric(<i>&lt;datey_type&gt;</i>)</a></code> <code><a href="is_type.html">is_datey_interval()</a></code> <code><a href="is_type.html">is_durationy()</a></code>
 
         </dt>
         <dd>Is <code>x</code> a <code>datey</code>, <code>durationy</code> or <code>datey_interval</code>?</dd>
@@ -202,6 +209,20 @@
 
         <dt>
 
+          <code><a href="diff.html">diff(<i>&lt;datey&gt;</i>)</a></code> <code><a href="diff.html">diff(<i>&lt;durationy&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Differences between successive elements</dd>
+
+        <dt>
+
+          <code><a href="maths.html">Math(<i>&lt;datey_type&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Mathematical functions</dd>
+
+        <dt>
+
           <code><a href="mean.html">mean(<i>&lt;datey_interval&gt;</i>)</a></code> <code><a href="mean.html">mean(<i>&lt;datey&gt;</i>)</a></code> <code><a href="mean.html">mean(<i>&lt;durationy&gt;</i>)</a></code>
 
         </dt>
@@ -212,7 +233,14 @@
           <code><a href="max_min.html">Summary(<i>&lt;datey_interval&gt;</i>)</a></code> <code><a href="max_min.html">Summary(<i>&lt;datey&gt;</i>)</a></code> <code><a href="max_min.html">Summary(<i>&lt;durationy&gt;</i>)</a></code>
 
         </dt>
-        <dd>Minimum, maximum or range of <code>datey</code> or <code>durationy</code></dd>
+        <dd>Minimum, maximum, range or sum of <code>datey</code> or <code>durationy</code></dd>
+
+        <dt>
+
+          <code><a href="summary.html">summary(<i>&lt;datey&gt;</i>)</a></code> <code><a href="summary.html">summary(<i>&lt;durationy&gt;</i>)</a></code> <code><a href="summary.html">format(<i>&lt;summary_datey&gt;</i>)</a></code> <code><a href="summary.html">print(<i>&lt;summary_datey&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Summarise a <code>datey</code> or <code>durationy</code></dd>
       </dl></div><div class="section level2">
       <h2 id="-datey-interval-"><code>datey_interval</code><a class="anchor" aria-label="anchor" href="#-datey-interval-"></a></h2>
 
